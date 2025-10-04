@@ -1,0 +1,16 @@
+{% extends 'sendmsg/base.html' %}
+
+{% block title %}Детали получателя{% endblock %}
+
+{% block content %}
+
+<div>
+    <h2>{{ recipient.full_name }}</h2>
+    <p>Ф. И. О.: {{ recipient.full_name }}</p>
+    <p>Email: {{ recipient.email }}</p>
+    <p>Комментарий: {{ recipient.comment }}</p>
+    <a href="{% url 'sendmsg:recipient_update' recipient.pk %}" class="btn btn-secondary">Редактировать</a>
+    <a href="{% url 'sendmsg:recipient_delete' recipient.pk %}" class="btn btn-danger">Удалить</a>
+    <a href="{% url 'sendmsg:recipients_list' %}" class="btn btn-primary">Вернуться к списку</a>
+</div>
+{% endblock %}

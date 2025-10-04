@@ -1,18 +1,15 @@
-from django.urls import path, include
+from django.urls import path
 
 from sendmsg.apps import SendmsgConfig
-from sendmsg.views import example_view
-
-# from sendmsg.views import home, ProductCreateView, ProductListView, ProductDetailView, ProductUpdateView, \
-#     ProductDeleteView
+from sendmsg.views import RecipientListView, RecipientDetailView, RecipientUpdateView, \
+    RecipientDeleteView, RecipientCreateView
 
 app_name = SendmsgConfig.name
 
 urlpatterns = [
-    path("sendmsg/example_view", example_view, name="example_view"),
-    # path("catalog/products_list/", ProductListView.as_view(), name="products_list"),
-    # path("catalog/product_create/", ProductCreateView.as_view(), name="product_create"),
-    # path("catalog/product_detail/<int:pk>/", ProductDetailView.as_view(), name="product_detail"),
-    # path("catalog/product_update/<int:pk>/", ProductUpdateView.as_view(), name="product_update"),
-    # path("catalog/product_delete/<int:pk>/", ProductDeleteView.as_view(), name="product_delete"),
+    path("sendmsg/recipients_list/", RecipientListView.as_view(), name="recipients_list"),
+    path("sendmsg/recipient_create/", RecipientCreateView.as_view(), name="recipient_create"),
+    path("sendmsg/recipient_detail/<int:pk>/", RecipientDetailView.as_view(), name="recipient_detail"),
+    path("sendmsg/recipient_update/<int:pk>/", RecipientUpdateView.as_view(), name="recipient_update"),
+    path("sendmsg/recipient_delete/<int:pk>/", RecipientDeleteView.as_view(), name="recipient_delete"),
 ]
