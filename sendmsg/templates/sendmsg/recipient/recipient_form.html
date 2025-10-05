@@ -11,7 +11,7 @@
         Добавить нового получателя
         {% endif %}
     </h2>
-    <form method="post" autocomplete="on" class="registration-form needs-validation" novalidate>
+    <form method="post" autocomplete="on" class="registration-form needs-validation text-bg-info p-3" novalidate>
         {% csrf_token %}
         <div id="registrationForm">
             <div class="position-relative js-regform-body" id="regform-body">
@@ -29,7 +29,7 @@
                 </div>
 
                 <div class="mb-3 registration-form__item js-regform-item">
-                    <label class="form-label registration-form__label" for="inputEmail">Email</label>
+                    <label class="form-label registration-form__label" for="inputEmail">Адрес электронной почты</label>
                         <input type="hidden" name="GUAAccount" id="GUAAccount" value="1">
                         <input id="inputEmail"
                                class="form-control w-50"

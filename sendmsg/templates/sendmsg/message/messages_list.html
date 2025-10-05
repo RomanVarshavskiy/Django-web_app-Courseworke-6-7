@@ -1,0 +1,36 @@
+{% extends 'sendmsg/base.html' %}
+
+{% block title %}Список сообщений{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+    <h1 class="mb-4">Список сообщений</h1>
+    <a href="{% url 'sendmsg:message_create' %}" class="btn btn-primary mb-3">Добавить сообшение</a>
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+            <tr>
+                <th scope="col">Тема письма</th>
+                <th scope="col" class="text-end">Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for message in messages %}
+            <tr>
+                <td>
+                    <a href="{% url 'sendmsg:message_detail' message.id %}">{{ message.theme }}</a>
+                </td>
+                <td class="text-end">
+                    <div class="btn-group btn-group-sm" role="group">
+                        <a href="{% url 'sendmsg:message_update' message.id %}" class="btn btn-sm btn-secondary">Редактировать</a>
+                        <a href="{% url 'sendmsg:message_delete' message.id %}" class="btn btn-sm btn-danger">Удалить</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -7,7 +7,6 @@
 - Attempt — зафиксированная попытка отправки конкретной рассылки с результатом.
 """
 
-
 from django.db import models
 
 
@@ -34,9 +33,11 @@ class Recipient(models.Model):
         verbose_name = "Получатель рассылки"
         verbose_name_plural = "Получатели рассылки"
         ordering = ["email", "full_name"]
+        # ordering = ["email", "last_name", "first_name", "patronymic"]
 
     def __str__(self):
         """Читаемое представление получателя."""
+        # return f"{self.last_name} {self.first_name} {self.patronymic}: {self.email}"
         return f"{self.full_name}: {self.email}"
 
 

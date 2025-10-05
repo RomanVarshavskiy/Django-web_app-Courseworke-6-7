@@ -1,0 +1,15 @@
+{% extends 'sendmsg/base.html' %}
+
+{% block title %}Детали сообщения{% endblock %}
+
+{% block content %}
+
+<div>
+    <h2>{{ message.theme }}</h2>
+    <p>Тема письма: {{ message.theme }}</p>
+    <p>Сообщение: {{ message.body }}</p>
+    <a href="{% url 'sendmsg:message_update' message.pk %}" class="btn btn-secondary">Редактировать</a>
+    <a href="{% url 'sendmsg:message_delete' message.pk %}" class="btn btn-danger">Удалить</a>
+    <a href="{% url 'sendmsg:messages_list' %}" class="btn btn-primary">Вернуться к списку</a>
+</div>
+{% endblock %}

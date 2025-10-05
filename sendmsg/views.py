@@ -2,7 +2,7 @@ from django.shortcuts import render
 from django.urls import reverse_lazy, reverse
 from django.views.generic import ListView, CreateView, DetailView, UpdateView, DeleteView
 
-from sendmsg.models import Recipient
+from sendmsg.models import Recipient, Message
 
 
 class RecipientCreateView(CreateView):
@@ -72,4 +72,73 @@ class RecipientDeleteView(DeleteView):
     model = Recipient
     template_name = 'sendmsg/recipient/recipient_confirm_delete.html'
     success_url = reverse_lazy('sendmsg:recipients_list')
+
+
+class MessageCreateView(CreateView):
+    """Создание нового получателя (Message).
+
+    Настройки:
+    - fields: редактируемые поля формы;
+    - template_name: шаблон формы;
+    - success_url: перенаправление после успешного создания.
+    """
+    model = Message
+    fields = ['theme', 'body']
+    template_name = 'sendmsg/message/message_form.html'
+    success_url = reverse_lazy('sendmsg:messages_list')
+
+
+class MessageListView(ListView):
+    """Список получателей.
+
+    Настройки:
+    - template_name: шаблон списка;
+    - context_object_name: имя списка объектов в контексте.
+    """
+    model = Message
+    template_name = 'sendmsg/message/messages_list.html'
+    context_object_name = 'messages'
+
+
+class MessageDetailView(DetailView):
+    """Детальная страница получателя.
+
+    Настройки:
+    - template_name: шаблон карточки получателя;
+    - context_object_name: имя объекта в контексте.
+
+    """
+    model = Message
+    template_name = 'sendmsg/message/message_detail.html'
+    context_object_name = 'message'
+
+
+class MessageUpdateView(UpdateView):
+    """Редактирование существующего получателя.
+
+    Настройки:
+    - fields: редактируемые поля;
+    - template_name: шаблон формы;
+    - success_url: перенаправление после успешного сохранения (см. get_success_url()).
+    """
+    model = Message
+    fields = ['theme', 'body']
+    template_name = 'sendmsg/message/message_form.html'
+    success_url = reverse_lazy('sendmsg:messages_list')
+
+    def get_success_url(self):
+        """Возвращает URL детальной страницы после успешного сохранения объекта."""
+        return reverse_lazy('sendmsg:message_detail', args={self.kwargs.get('pk')})
+
+
+class MessageDeleteView(DeleteView):
+    """Удаление получателя.
+
+    Настройки:
+    - template_name: шаблон подтверждения удаления;
+    - success_url: перенаправление к списку после удаления.
+    """
+    model = Message
+    template_name = 'sendmsg/message/message_confirm_delete.html'
+    success_url = reverse_lazy('sendmsg:messages_list')
 
