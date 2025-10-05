@@ -3,7 +3,8 @@ from django.urls import path
 from sendmsg.apps import SendmsgConfig
 from sendmsg.views import RecipientListView, RecipientDetailView, RecipientUpdateView, \
     RecipientDeleteView, RecipientCreateView, MessageListView, MessageDetailView, MessageUpdateView, \
-    MessageDeleteView, MessageCreateView
+    MessageDeleteView, MessageCreateView, MailingListView, MailingDetailView, MailingUpdateView, \
+    MailingDeleteView, MailingCreateView
 
 app_name = SendmsgConfig.name
 
@@ -18,4 +19,9 @@ urlpatterns = [
     path("sendmsg/message_detail/<int:pk>/", MessageDetailView.as_view(), name="message_detail"),
     path("sendmsg/message_update/<int:pk>/", MessageUpdateView.as_view(), name="message_update"),
     path("sendmsg/message_delete/<int:pk>/", MessageDeleteView.as_view(), name="message_delete"),
+    path("sendmsg/mailings_list/", MailingListView.as_view(), name="mailings_list"),
+    path("sendmsg/mailing_create/", MailingCreateView.as_view(), name="mailing_create"),
+    path("sendmsg/mailing_detail/<int:pk>/", MailingDetailView.as_view(), name="mailing_detail"),
+    path("sendmsg/mailing_update/<int:pk>/", MailingUpdateView.as_view(), name="mailing_update"),
+    path("sendmsg/mailing_delete/<int:pk>/", MailingDeleteView.as_view(), name="mailing_delete"),
 ]

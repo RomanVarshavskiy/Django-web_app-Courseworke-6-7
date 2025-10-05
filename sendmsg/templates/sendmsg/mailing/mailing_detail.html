@@ -1,0 +1,26 @@
+{% extends 'sendmsg/base.html' %}
+
+{% block title %}Детали отправки{% endblock %}
+
+{% block content %}
+
+<div>
+    <h2>{{ mailing.message }}</h2>
+    <p>Тема письма: {{ mailing.message }}</p>
+    <p>Статус: {{ mailing.status }}</p>
+    <p>Дата и время первой отправки: {{ mailing.first_send }}</p>
+    <p>Дата и время окончания отправки: {{ mailing.end_send }}</p>
+    <p>Получатели:
+        {% if mailing.recipients.count %}
+            {% for r in mailing.recipients.all %}
+                <a href="mailto:{{ r.email }}">{{ r.email }}</a>{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+        {% else %}
+            нет получателей
+        {% endif %}
+    </p>
+    <a href="{% url 'sendmsg:mailing_update' mailing.pk %}" class="btn btn-secondary">Редактировать</a>
+    <a href="{% url 'sendmsg:mailing_delete' mailing.pk %}" class="btn btn-danger">Удалить</a>
+    <a href="{% url 'sendmsg:mailings_list' %}" class="btn btn-primary">Вернуться к списку</a>
+</div>
+{% endblock %}
