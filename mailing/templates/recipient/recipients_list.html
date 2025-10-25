@@ -1,4 +1,4 @@
-{% extends 'sendmsg/base.html' %}
+{% extends 'mailing/base.html' %}
 
 {% block title %}Список получателей рассылки{% endblock %}
 
@@ -6,7 +6,7 @@
 
 <div class="container mt-5">
     <h1 class="mb-4">Список получателей рассылки</h1>
-    <a href="{% url 'sendmsg:recipient_create' %}" class="btn btn-primary mb-3">Добавить получателя</a>
+    <a href="{% url 'mailing:recipient_create' %}" class="btn btn-primary mb-3">Добавить получателя</a>
     <div class="table-responsive">
         <table class="table table-striped align-middle">
             <thead>

@@ -1,13 +1,7 @@
-"""Модели домена рассылок: получатели, сообщения, рассылки и попытки отправки.
-
-Содержит ORM-модели:
-- Recipient — контакт с адресом email и произвольным комментарием;
-- Message — шаблон письма с темой и телом;
-- Mailing — настройка рассылки (сообщение, получатели, окно отправки, статус);
-- Attempt — зафиксированная попытка отправки конкретной рассылки с результатом.
-"""
-
+from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
+from django.core.mail import send_mail
 
 
 class Recipient(models.Model):
@@ -37,31 +31,6 @@ class Recipient(models.Model):
     def __str__(self):
         """Читаемое представление получателя."""
         return f"{self.full_name}: {self.email}"
-
-
-class Message(models.Model):
-    """Сообщение для рассылки.
-
-    Содержит контент письма:
-    - theme: тема письма;
-    - body: тело письма (может быть пустым).
-
-    Связи:
-    - mailings: обратная связь от Mailing (где используется это сообщение).
-
-    Строковое представление: тема сообщения.
-    """
-    theme = models.CharField(max_length=255, verbose_name="Тема письма", help_text="Добавь заголовок письма")
-    body = models.TextField(verbose_name="Тело письма", help_text="Добавь текст письма", null=True, blank=True)
-
-    class Meta:
-        """Отображение в админке."""
-        verbose_name = "Сообщение"
-        verbose_name_plural = "Сообщения"
-
-    def __str__(self):
-        """Возвращает тему сообщения."""
-        return self.theme
 
 
 class Mailing(models.Model):
@@ -97,13 +66,15 @@ class Mailing(models.Model):
         verbose_name="Дата и время первой отправки",
         help_text="Укажи дату и время первой отправки",
         null=True,
-        blank=True
+        blank=True,
+        default=timezone.now
     )
     end_send = models.DateTimeField(
         verbose_name="Дата и время окончания отправки",
         help_text="Укажи дату и время окончания отправки",
         null=True,
-        blank=True
+        blank=True,
+        default=timezone.now
     )
     message = models.ForeignKey(
         "Message",
@@ -132,6 +103,11 @@ class Mailing(models.Model):
         """Читаемое представление рассылки со статусом и датой первой отправки."""
         return f"Рассылка [{self.get_status_display()}] — {self.first_send or 'не назначено'}"
 
+    def clean(self):
+        if self.end_send <= self.first_send:
+            raise ValidationError('Дата окончания отправки должна быть позже даты первой отправки.')
+
+
 
 class Attempt(models.Model):
     """Попытка отправки в рамках рассылки.
@@ -149,7 +125,7 @@ class Attempt(models.Model):
     class Status(models.TextChoices):
         """Статусы результата попытки."""
         SUCCESS = "success", "Успешно"
-        FAILURE = "failure", "Не успешно"
+        UNSUCCESS = "unsucces", "Не успешно"
 
     attempted_at = models.DateTimeField(
         verbose_name="Дата и время попытки"

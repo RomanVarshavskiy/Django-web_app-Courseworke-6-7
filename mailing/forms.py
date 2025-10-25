@@ -1,5 +1,17 @@
 from django import forms
-from sendmsg.models import Mailing, Recipient
+from mailing.models import Mailing, Recipient
+
+
+class RecipientForm(forms.ModelForm):
+
+    class Meta:
+        model = Recipient
+        fields = ["email", "full_name", "comment"]
+        widgets = {
+            "email": forms.EmailInput(attrs={"class": "form-control", "placeholder": "Электронная почта"}),
+            "full_name": forms.TextInput(attrs={"class": "form-control", "placeholder": "Ф. И. О."}),
+            "comment": forms.Textarea(attrs={"class": "form-control", "rows": 4, "placeholder": "Комментарий"}),
+        }
 
 
 class MailingForm(forms.ModelForm):
@@ -18,7 +30,6 @@ class MailingForm(forms.ModelForm):
         model = Mailing
         fields = ["message", "recipients", "status", "first_send", "end_send"]
         widgets = {
-            # Небольшой бонус: удобные виджеты
             "status": forms.Select(),
             "first_send": forms.DateTimeInput(attrs={"type": "datetime-local"}),
             "end_send": forms.DateTimeInput(attrs={"type": "datetime-local"}),

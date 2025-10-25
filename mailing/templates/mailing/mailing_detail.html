@@ -8,8 +8,8 @@
     <h2>{{ mailing.message }}</h2>
     <p>Тема письма: {{ mailing.message }}</p>
     <p>Статус: {{ mailing.status }}</p>
-    <p>Дата и время первой отправки: {{ mailing.first_send }}</p>
-    <p>Дата и время окончания отправки: {{ mailing.end_send }}</p>
+    <p>Дата и время первой отправки: {{ mailing.first_send|date:"d M Y H:m" }}</p>
+    <p>Дата и время окончания отправки: {{ mailing.end_send|date:"d M Y H:m" }}</p>
     <p>Получатели:
         {% if mailing.recipients.count %}
             {% for r in mailing.recipients.all %}

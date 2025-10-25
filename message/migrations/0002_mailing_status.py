@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("sendmsg", "0001_initial"),
+        ("message", "0001_initial"),
     ]
 
     operations = [
