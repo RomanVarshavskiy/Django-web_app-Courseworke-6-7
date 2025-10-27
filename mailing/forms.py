@@ -1,5 +1,5 @@
 from django import forms
-from mailing.models import Mailing, Recipient
+from mailing.models import Mailing, Recipient, Attempt
 
 
 class RecipientForm(forms.ModelForm):
@@ -34,3 +34,33 @@ class MailingForm(forms.ModelForm):
             "first_send": forms.DateTimeInput(attrs={"type": "datetime-local"}),
             "end_send": forms.DateTimeInput(attrs={"type": "datetime-local"}),
         }
+
+
+class AttemptForm(forms.ModelForm):
+
+    class Meta:
+        model = Attempt
+        fields = ["status", "server_response", "mailing", "recipient", "message"]
+        widgets = {
+            "status": forms.Select(attrs={"class": "form-select"}),
+            "server_response": forms.Textarea(attrs={"class": "form-control", "rows": 4, "placeholder": "Ответ почтового сервера"}),
+            "mailing": forms.Select(attrs={"class": "form-select"}),
+            "recipient": forms.Select(attrs={"class": "form-select"}),
+            "message": forms.Select(attrs={"class": "form-select"}),
+         }
+
+    def clean(self):
+        data = super().clean()
+        mailing = data.get("mailing")
+        recipient = data.get("recipient")
+        message = data.get("message")
+        if mailing and recipient and hasattr(mailing, "recipients") and recipient not in mailing.recipients.all():
+            self.add_error("recipient", "Этот получатель не входит в выбранную рассылку.")
+        if mailing and message and hasattr(mailing, "message") and mailing.message_id != getattr(message, "id", None):
+            self.add_error("message", "Выбранное сообщение не связано с этой рассылкой.")
+        return data
+
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["attempted_at"].input_formats = ["%Y-%m-%dT%H:%M"]

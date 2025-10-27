@@ -1,4 +1,4 @@
-{% extends 'sendmsg/base.html' %}
+{% extends 'mailing/base.html' %}
 
 {% block title %}Удалить сообщение{% endblock %}
 
@@ -9,7 +9,7 @@
 <form method="post">
     {% csrf_token %}
     <button type="submit" class="btn btn-danger">Удалить</button>
-    <a href="{% url 'sendmsg:messages_list' %}" class="btn btn-secondary">Отмена</a>
+    <a href="{% url 'message:messages_list' %}" class="btn btn-secondary">Отмена</a>
 </form>
 {% endblock %}
 

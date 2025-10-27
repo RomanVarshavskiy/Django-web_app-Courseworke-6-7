@@ -1,4 +1,4 @@
-{% extends 'sendmsg/base.html' %}
+{% extends 'mailing/base.html' %}
 
 {% block title %}Список сообщений{% endblock %}
 
@@ -6,7 +6,7 @@
 
 <div class="container mt-5">
     <h1 class="mb-4">Список сообщений</h1>
-    <a href="{% url 'sendmsg:message_create' %}" class="btn btn-primary mb-3">Добавить сообшение</a>
+    <a href="{% url 'message:message_create' %}" class="btn btn-primary mb-3">Добавить сообшение</a>
     <div class="table-responsive">
         <table class="table table-striped align-middle">
             <thead>
@@ -19,12 +19,12 @@
             {% for message in messages %}
             <tr>
                 <td>
-                    <a href="{% url 'sendmsg:message_detail' message.id %}">{{ message.theme }}</a>
+                    <a href="{% url 'message:message_detail' message.id %}">{{ message.theme }}</a>
                 </td>
                 <td class="text-end">
                     <div class="btn-group btn-group-sm" role="group">
-                        <a href="{% url 'sendmsg:message_update' message.id %}" class="btn btn-sm btn-secondary">Редактировать</a>
-                        <a href="{% url 'sendmsg:message_delete' message.id %}" class="btn btn-sm btn-danger">Удалить</a>
+                        <a href="{% url 'message:message_update' message.id %}" class="btn btn-sm btn-secondary">Редактировать</a>
+                        <a href="{% url 'message:message_delete' message.id %}" class="btn btn-sm btn-danger">Удалить</a>
                     </div>
                 </td>
             </tr>

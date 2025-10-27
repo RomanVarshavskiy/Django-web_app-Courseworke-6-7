@@ -125,14 +125,16 @@ class Attempt(models.Model):
     class Status(models.TextChoices):
         """Статусы результата попытки."""
         SUCCESS = "success", "Успешно"
-        UNSUCCESS = "unsucces", "Не успешно"
+        UNSUCCESS = "unsuccess", "Не успешно"
 
     attempted_at = models.DateTimeField(
-        verbose_name="Дата и время попытки"
+        verbose_name="Дата и время попытки",
+        auto_now_add=True,
+        db_index=True,
     )
     status = models.CharField(
         verbose_name="Статус",
-        max_length=16,
+        max_length=10,
         choices=Status.choices,
         default=Status.SUCCESS,
     )
@@ -147,12 +149,28 @@ class Attempt(models.Model):
         on_delete=models.CASCADE,
         related_name="attempts",
     )
+    recipient = models.ForeignKey(
+        "Recipient",
+        verbose_name="Получатель",
+        on_delete=models.CASCADE,
+        related_name="attempts",
+    )
+    message = models.ForeignKey(
+        "Message",
+        verbose_name="Сообщение",
+        on_delete=models.CASCADE,
+        related_name="attempts",
+    )
 
     class Meta:
         """Отображение в админке и сортировка по времени попытки (по убыванию)."""
         verbose_name = "Попытка рассылки"
         verbose_name_plural = "Попытки рассылки"
         ordering = ["-attempted_at"]
+        indexes = [
+            models.Index(fields=["mailing", "recipient", "status"]),
+            models.Index(fields=["status", "attempted_at"]),
+        ]
 
     def __str__(self):
         """Читаемое представление попытки со статусом и временем."""

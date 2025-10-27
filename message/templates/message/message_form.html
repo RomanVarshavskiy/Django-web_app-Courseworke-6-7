@@ -1,4 +1,4 @@
-{% extends 'sendmsg/base.html' %}
+{% extends 'mailing/base.html' %}
 
 {% block title %}Добавить сообщение{% endblock %}
 
@@ -47,7 +47,7 @@
                     Создать
                     {% endif %}
                 </button>
-                <a href="{% url 'sendmsg:messages_list' %}" class="btn btn-outline-secondary">Отмена</a>
+                <a href="{% url 'message:messages_list' %}" class="btn btn-outline-secondary">Отмена</a>
             </div>
         </div>
     </form>
