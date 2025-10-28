@@ -11,4 +11,4 @@ class MessageForm(forms.ModelForm):
         widgets = {
             "theme": forms.TextInput(attrs={"class": "form-control", "placeholder": "Тема письма"}),
             "body": forms.TextInput(attrs={"class": "form-control", "placeholder": "Текст письма"}),
-        }
+         }

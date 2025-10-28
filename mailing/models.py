@@ -77,7 +77,7 @@ class Mailing(models.Model):
         default=timezone.now
     )
     message = models.ForeignKey(
-        "Message",
+        "message.Message",
         verbose_name="Сообщение",
         help_text="Выберите сообщение для рассылки",
         on_delete=models.SET_NULL,
@@ -156,7 +156,7 @@ class Attempt(models.Model):
         related_name="attempts",
     )
     message = models.ForeignKey(
-        "Message",
+        "message.Message",
         verbose_name="Сообщение",
         on_delete=models.CASCADE,
         related_name="attempts",
@@ -175,3 +175,102 @@ class Attempt(models.Model):
     def __str__(self):
         """Читаемое представление попытки со статусом и временем."""
         return f"Попытка [{self.get_status_display()}] — {self.attempted_at}"
+
+
+class OnDemandSend(models.Model):
+    """Ручной запуск рассылки (“отправка по требованию”).
+
+    Позволяет инициировать разовую отправку для выбранной рассылки
+    из интерфейса и командной строки.
+    """
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "В очереди"
+        RUNNING = "running", "В процессе"
+        SUCCESS = "success", "Успех"
+        FAILED = "failed", "Ошибка"
+
+    mailing = models.ForeignKey(
+        "Mailing",
+        verbose_name="Рассылка",
+        on_delete=models.CASCADE,
+        related_name="on_demand_runs",
+    )
+    created_at = models.DateTimeField(
+        verbose_name="Создано",
+        auto_now_add=True,
+    )
+    started_at = models.DateTimeField(
+        verbose_name="Запущено",
+        null=True,
+        blank=True,
+    )
+    finished_at = models.DateTimeField(
+        verbose_name="Завершено",
+        null=True,
+        blank=True,
+    )
+    status = models.CharField(
+        verbose_name="Статус",
+        max_length=16,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+    initiated_by = models.CharField(
+        verbose_name="Инициатор",
+        max_length=64,
+        blank=True,
+        help_text="Например: 'ui:<user_id>' или 'cli'",
+    )
+    note = models.TextField(
+        verbose_name="Комментарий",
+        blank=True,
+        help_text="Опционально: причина или описание запуска",
+    )
+    error = models.TextField(
+        verbose_name="Ошибка",
+        blank=True,
+        help_text="Текст ошибки при неуспешном запуске",
+    )
+
+    class Meta:
+        verbose_name = "Ручной запуск рассылки"
+        verbose_name_plural = "Ручные запуски рассылок"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"OnDemand [{self.get_status_display()}] — mailing #{self.mailing_id} @ {self.created_at:%Y-%m-%d %H:%M}"
+
+    def clean(self):
+        # Валидация: у рассылки должны быть сообщение и получатели
+        if not self.mailing.message_id:
+            raise ValidationError("У выбранной рассылки не задано сообщение.")
+        if not self.mailing.recipients.exists():
+            raise ValidationError("У выбранной рассылки нет получателей.")
+
+    def mark_started(self, when=None):
+        from django.utils import timezone
+        self.status = self.Status.RUNNING
+        self.started_at = when or timezone.now()
+        self.save(update_fields=["status", "started_at"])
+
+    def mark_finished(self, success: bool, error_text: str = "", when=None):
+        from django.utils import timezone
+        self.status = self.Status.SUCCESS if success else self.Status.FAILED
+        self.error = error_text or ""
+        self.finished_at = when or timezone.now()
+        self.save(update_fields=["status", "error", "finished_at"])
+
+    def trigger(self, sender: str = ""):
+        """Точка входа для ручного запуска.
+        Здесь вы вызываете свой сервис/таск, который проходит по получателям,
+        отправляет письма и пишет Attempt.
+        """
+        self.initiated_by = sender or (self.initiated_by or "")
+        self.full_clean()
+        self.save(update_fields=["initiated_by"])
+        # Примерный сценарий:
+        # - mark_started()
+        # - вызвать функцию отправки (синхронно или отдать в очередь)
+        # - по результату mark_finished(success=True/False, error_text=...)
+        return self

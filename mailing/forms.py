@@ -60,7 +60,3 @@ class AttemptForm(forms.ModelForm):
             self.add_error("message", "Выбранное сообщение не связано с этой рассылкой.")
         return data
 
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields["attempted_at"].input_formats = ["%Y-%m-%dT%H:%M"]

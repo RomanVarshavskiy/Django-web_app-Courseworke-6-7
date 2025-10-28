@@ -1,12 +1,12 @@
 <nav class="navbar navbar-expand-md navbar-dark bg-dark shadow-sm">
     <div class="container">
-        <a href="{% url 'message:messages_list' %}" class="navbar-brand d-flex align-items-center">
+        <a href="{% url 'mailing:home' %}" class="navbar-brand d-flex align-items-center">
             <strong>SendMsg</strong>
         </a>
         <!-- Ссылки навигации -->
         <ul class="nav navbar-nav ms-auto mb-2 mb-md-0">
             <li class="nav-item">
-              <a class="nav-link" href="#">Главная</a>
+              <a class="nav-link" href="{% url 'mailing:home' %}">Главная</a>
             </li>
             <li class="nav-item">
               <a class="nav-link" href="#scrollspyHeading2">Возможности</a>
@@ -18,7 +18,7 @@
               <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">Ресурсы</a>
               <ul class="dropdown-menu">
                 <li><a class="dropdown-item" href="{% url 'mailing:recipients_list' %}">Управление клиентами</a></li>
-                <li><a class="dropdown-item" href="{% url 'mailing:messages_list' %}">Управление сообщениями</a></li>
+                <li><a class="dropdown-item" href="{% url 'message:messages_list' %}">Управление сообщениями</a></li>
                 <li><a class="dropdown-item" href="{% url 'mailing:mailings_list' %}">Управление рассылками</a></li>
                 <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item" href="#scrollspyHeading5">Отправка сообщений по требованию</a></li>

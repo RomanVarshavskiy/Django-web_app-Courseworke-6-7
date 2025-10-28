@@ -2,9 +2,8 @@ from django.shortcuts import render
 from django.urls import reverse_lazy, reverse
 from django.views.generic import ListView, CreateView, DetailView, UpdateView, DeleteView
 
-from mailing.forms import RecipientForm
-from mailing.models import Recipient, Message, Mailing
-from message.forms import MailingForm
+from mailing.forms import RecipientForm, MailingForm
+from mailing.models import Recipient, Mailing
 
 
 class RecipientCreateView(CreateView):
@@ -60,7 +59,7 @@ class RecipientUpdateView(UpdateView):
 
     def get_success_url(self):
         """Возвращает URL детальной страницы после успешного сохранения объекта."""
-        return reverse_lazy('mailing:recipient_detail', args={self.kwargs.get('pk')})
+        return reverse_lazy('mailing:recipient_detail', args=[self.kwargs.get('pk')])
 
 
 class RecipientDeleteView(DeleteView):
@@ -128,9 +127,9 @@ class MailingUpdateView(UpdateView):
     success_url = reverse_lazy('mailing:mailings_list')
 
 
-def get_success_url(self):
+    def get_success_url(self):
         """Возвращает URL детальной страницы после успешного сохранения объекта."""
-        return reverse_lazy('mailing:mailing_detail', args={self.kwargs.get('pk')})
+        return reverse_lazy('mailing:mailing_detail', args=[self.kwargs.get('pk')])
 
 
 class MailingDeleteView(DeleteView):
@@ -144,4 +143,27 @@ class MailingDeleteView(DeleteView):
     template_name = 'mailing/mailing_confirm_delete.html'
     success_url = reverse_lazy('mailing:mailings_list')
 
+
+def home(request):
+    """Главная страница приложения.
+
+    Действия:
+        - Передаёт количество всех рассылок.
+        - Передаёт количество активных рассылок (со статусом 'Запущена').
+        - Передаёт количество уникальных получателей
+    """
+
+    total_mailings = Mailing.objects.count()
+    active_mailings = Mailing.objects.filter(status=Mailing.Status.RUNNING).count()
+    unique_recipients = Recipient.objects.count()
+
+    return render(
+        request,
+        "home.html",
+        {
+            "total_mailings": total_mailings,
+            "active_mailings": active_mailings,
+            "unique_recipients": unique_recipients,
+        },
+    )
 

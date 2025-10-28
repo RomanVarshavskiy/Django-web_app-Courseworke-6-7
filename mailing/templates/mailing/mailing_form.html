@@ -1,4 +1,4 @@
-{% extends 'sendmsg/base.html' %}
+{% extends 'base.html' %}
 
 {% block title %}Добавить рассылку{% endblock %}
 
@@ -31,7 +31,7 @@
       }
     </style>
 
-    <form method="post" autocomplete="on" class="registration-form needs-validation text-bg-info p-3" novalidate>
+    <form method="post" autocomplete="on" class="registration-form needs-validation text-bg-success p-3" novalidate>
         {% csrf_token %}
         <div id="registrationForm">
             <div class="position-relative js-regform-body" id="regform-body">
@@ -88,7 +88,7 @@
                     Создать
                     {% endif %}
                 </button>
-                <a href="{% url 'sendmsg:mailings_list' %}" class="btn btn-outline-secondary">Отмена</a>
+                <a href="{% url 'mailing:mailings_list' %}" class="btn btn-outline-secondary">Отмена</a>
             </div>
         </div>
     </form>

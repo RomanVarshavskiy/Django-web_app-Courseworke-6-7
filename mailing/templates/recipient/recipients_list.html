@@ -1,4 +1,4 @@
-{% extends 'mailing/base.html' %}
+{% extends 'base.html' %}
 
 {% block title %}Список получателей рассылки{% endblock %}
 
@@ -20,15 +20,15 @@
             {% for recipient in recipients %}
             <tr>
                 <td>
-                    <a href="{% url 'sendmsg:recipient_detail' recipient.id %}">{{ recipient.full_name }}</a>
+                    <a href="{% url 'mailing:recipient_detail' recipient.id %}">{{ recipient.full_name }}</a>
                 </td>
                 <td class="text-start">
                     <a href="mailto:{{ recipient.email }}" class="text-decoration-none text-black">{{ recipient.email }}</a>
                 </td>
                 <td class="text-end">
                     <div class="btn-group btn-group-sm" role="group">
-                        <a href="{% url 'sendmsg:recipient_update' recipient.id %}" class="btn btn-sm btn-secondary">Редактировать</a>
-                        <a href="{% url 'sendmsg:recipient_delete' recipient.id %}" class="btn btn-sm btn-danger">Удалить</a>
+                        <a href="{% url 'mailing:recipient_update' recipient.id %}" class="btn btn-sm btn-secondary">Редактировать</a>
+                        <a href="{% url 'mailing:recipient_delete' recipient.id %}" class="btn btn-sm btn-danger">Удалить</a>
                     </div>
                 </td>
             </tr>

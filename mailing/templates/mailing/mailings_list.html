@@ -1,4 +1,4 @@
-{% extends 'sendmsg/base.html' %}
+{% extends 'base.html' %}
 
 {% block title %}Список рассылок{% endblock %}
 
@@ -6,7 +6,7 @@
 
 <div class="container mt-5">
     <h1 class="mb-4">Список рассылок</h1>
-    <a href="{% url 'sendmsg:mailing_create' %}" class="btn btn-primary mb-3">Добавить рассылку</a>
+    <a href="{% url 'mailing:mailing_create' %}" class="btn btn-primary mb-3">Добавить рассылку</a>
     <div class="table-responsive">
         <table class="table table-striped align-middle">
             <thead>
@@ -21,18 +21,18 @@
             {% for mailing in mailings %}
             <tr>
                 <td>
-                    <a href="{% url 'sendmsg:mailing_detail' mailing.id %}">{{ mailing.message }}</a>
+                    <a href="{% url 'mailing:mailing_detail' mailing.id %}">{{ mailing.message }}</a>
                 </td>
                 <td>
-                    <a href="{% url 'sendmsg:mailing_detail' mailing.id %}">{{ mailing.status }}</a>
+                    <a href="{% url 'mailing:mailing_detail' mailing.id %}">{{ mailing.status }}</a>
                 </td>
                 <td>
-                    <a href="{% url 'sendmsg:mailing_detail' mailing.id %}">{{ mailing.first_send }}</a>
+                    <a href="{% url 'mailing:mailing_detail' mailing.id %}">{{ mailing.first_send }}</a>
                 </td>
                 <td class="text-end">
                     <div class="btn-group btn-group-sm" role="group">
-                        <a href="{% url 'sendmsg:mailing_update' mailing.id %}" class="btn btn-sm btn-secondary">Редактировать</a>
-                        <a href="{% url 'sendmsg:mailing_delete' mailing.id %}" class="btn btn-sm btn-danger">Удалить</a>
+                        <a href="{% url 'mailing:mailing_update' mailing.id %}" class="btn btn-sm btn-secondary">Редактировать</a>
+                        <a href="{% url 'mailing:mailing_delete' mailing.id %}" class="btn btn-sm btn-danger">Удалить</a>
                     </div>
                 </td>
             </tr>
