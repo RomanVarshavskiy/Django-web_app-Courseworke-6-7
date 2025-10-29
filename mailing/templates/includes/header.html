@@ -27,8 +27,24 @@
             </li>
         </ul>
         <div class="d-flex ms-auto gap-2">
-            <a id="loginButton" class="btn btn-outline-light" href="/login">Войти</a>
-            <a class="btn btn-secondary" href="/login">Регистрация</a>
+            {% if user.is_authenticated %}
+            <div class="dropdown">
+                <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    {{ user.get_username|slice:":5" }}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-dark">
+                    <form method="post" action="{% url 'users:logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="dropdown-item">Выйти</button>
+                    </form>
+                    <li><a class="dropdown-item" href="{% url 'users:profile_edit' %}">Редактировать</a></li>
+                </ul>
+            </div>
+
+            {% else %}
+            <a id="loginButton" class="btn btn-outline-light" href="{% url 'users:login' %}">Войти</a>
+            <a class="btn btn-secondary" href="{% url 'users:register' %}">Регистрация</a>
+            {% endif %}
         </div>
     </div>
 </nav>
