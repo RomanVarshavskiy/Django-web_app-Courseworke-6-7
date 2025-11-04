@@ -27,6 +27,13 @@ class RecipientCreateView(LoginRequiredMixin, CreateView):
     template_name = 'recipient/recipient_form.html'
     success_url = reverse_lazy('mailing:recipients_list')
 
+    def form_valid(self, form):
+        """Автопривязка владельца к текущему пользователю."""
+        recipient = form.save(commit=False)
+        recipient.owner = self.request.user
+        recipient.save()
+        return super().form_valid(form)
+
 
 class RecipientListView(ListView):
     """Список получателей.
@@ -96,6 +103,12 @@ class MailingCreateView(LoginRequiredMixin, CreateView):
     template_name = 'mailing/mailing_form.html'
     success_url = reverse_lazy('mailing:mailings_list')
 
+    def form_valid(self, form):
+        """Автопривязка владельца к текущему пользователю."""
+        mailing = form.save(commit=False)
+        mailing.owner = self.request.user
+        mailing.save()
+        return super().form_valid(form)
 
 class MailingListView(ListView):
     """Список рассылок.
@@ -165,6 +178,18 @@ def home(request):
     active_mailings = Mailing.objects.filter(status=Mailing.Status.RUNNING).count()
     unique_recipients = Recipient.objects.count()
 
+    # Агрегаты по попыткам для текущего пользователя (если аутентифицирован и есть поле owner у Mailing)
+    user_success_attempts = 0
+    user_failed_attempts = 0
+    user_total_sent_messages = 0
+    if request.user.is_authenticated:
+        user_mailings = Mailing.objects.filter(owner=request.user)
+        user_attempts = Attempt.objects.filter(mailing__in=user_mailings)
+        user_success_attempts = user_attempts.filter(status=Attempt.Status.SUCCESS).count()
+        user_failed_attempts = user_attempts.filter(status=Attempt.Status.UNSUCCESS).count()
+        # Отправленные сообщения считаем как число успешных Attempt
+        user_total_sent_messages = user_success_attempts
+
     return render(
         request,
         "home.html",
@@ -172,6 +197,9 @@ def home(request):
             "total_mailings": total_mailings,
             "active_mailings": active_mailings,
             "unique_recipients": unique_recipients,
+            "user_success_attempts": user_success_attempts,
+            "user_failed_attempts": user_failed_attempts,
+            "user_total_sent_messages": user_total_sent_messages,
         },
     )
 

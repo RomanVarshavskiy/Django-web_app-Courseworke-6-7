@@ -20,6 +20,13 @@ class MessageCreateView(LoginRequiredMixin, CreateView):
     template_name = 'message/message_form.html'
     success_url = reverse_lazy('message:messages_list')
 
+    def form_valid(self, form):
+        """Автопривязка владельца к текущему пользователю."""
+        message = form.save(commit=False)
+        message.owner = self.request.user
+        message.save()
+        return super().form_valid(form)
+
 
 class MessageListView(ListView):
     """Список получателей.

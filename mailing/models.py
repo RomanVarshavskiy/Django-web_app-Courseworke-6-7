@@ -3,6 +3,8 @@ from django.db import models
 from django.utils import timezone
 from django.core.mail import send_mail
 
+from users.models import CustomUser
+
 
 class Recipient(models.Model):
     """Получатель рассылки.
@@ -21,6 +23,15 @@ class Recipient(models.Model):
     email = models.EmailField(verbose_name="Email", unique=True, null=False, blank=False)
     full_name = models.CharField(max_length=255, verbose_name="Ф. И. О.")
     comment = models.TextField(verbose_name="Комментарий", help_text="Добавь комментарий", null=False, blank=True)
+
+    owner = models.ForeignKey(
+        CustomUser,
+        verbose_name="Владелец",
+        help_text="Укажите владельца получателя рассылки",
+        blank=True,
+        null=True,
+        on_delete=models.CASCADE,
+    )
 
     class Meta:
         """Отображение в админке и сортировка по email и Ф. И. О."""
@@ -90,6 +101,15 @@ class Mailing(models.Model):
         help_text="Выбери получателей рассылки",
         related_name="mailings",
         blank=True,
+    )
+
+    owner = models.ForeignKey(
+        CustomUser,
+        verbose_name="Владелец",
+        help_text="Укажите владельца рассылки",
+        blank=True,
+        null=True,
+        on_delete=models.CASCADE,
     )
 
     class Meta:
