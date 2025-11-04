@@ -3,7 +3,7 @@ from django.urls import path
 from mailing.apps import MailingConfig
 from mailing.views import RecipientListView, RecipientDetailView, RecipientUpdateView, \
     RecipientDeleteView, RecipientCreateView, MailingListView, MailingDetailView, MailingUpdateView, \
-    MailingDeleteView, MailingCreateView, home
+    MailingDeleteView, MailingCreateView, home, MailingSendNowView
 
 app_name = MailingConfig.name
 
@@ -19,4 +19,5 @@ urlpatterns = [
     path("mailing_detail/<int:pk>/", MailingDetailView.as_view(), name="mailing_detail"),
     path("mailing_update/<int:pk>/", MailingUpdateView.as_view(), name="mailing_update"),
     path("mailing_delete/<int:pk>/", MailingDeleteView.as_view(), name="mailing_delete"),
+    path("mailing_send_now/<int:pk>/", MailingSendNowView.as_view(), name="mailing_send_now"),
 ]

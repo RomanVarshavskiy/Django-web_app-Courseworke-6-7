@@ -1,3 +1,4 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import render
 from django.urls import reverse_lazy, reverse
 from django.views.generic import ListView, CreateView, DetailView, UpdateView, DeleteView
@@ -6,7 +7,7 @@ from message.models import Message
 from message.forms import MessageForm
 
 
-class MessageCreateView(CreateView):
+class MessageCreateView(LoginRequiredMixin, CreateView):
     """Создание нового получателя (Message).
 
     Настройки:
@@ -32,7 +33,7 @@ class MessageListView(ListView):
     context_object_name = 'messages'
 
 
-class MessageDetailView(DetailView):
+class MessageDetailView(LoginRequiredMixin, DetailView):
     """Детальная страница получателя.
 
     Настройки:
@@ -44,7 +45,7 @@ class MessageDetailView(DetailView):
     context_object_name = 'message'
 
 
-class MessageUpdateView(UpdateView):
+class MessageUpdateView(LoginRequiredMixin, UpdateView):
     """Редактирование существующего получателя.
 
     Настройки:
@@ -62,7 +63,7 @@ class MessageUpdateView(UpdateView):
         return reverse_lazy('message:message_detail', args={self.kwargs.get('pk')})
 
 
-class MessageDeleteView(DeleteView):
+class MessageDeleteView(LoginRequiredMixin, DeleteView):
     """Удаление получателя.
 
     Настройки:

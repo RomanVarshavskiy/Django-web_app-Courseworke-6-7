@@ -30,7 +30,7 @@
             {% if user.is_authenticated %}
             <div class="dropdown">
                 <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    {{ user.get_username|slice:":5" }}
+                    {{ user.username }}
                 </button>
                 <ul class="dropdown-menu dropdown-menu-dark">
                     <form method="post" action="{% url 'users:logout' %}">

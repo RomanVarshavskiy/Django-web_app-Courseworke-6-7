@@ -74,7 +74,6 @@ class Mailing(models.Model):
         help_text="Укажи дату и время окончания отправки",
         null=True,
         blank=True,
-        default=timezone.now
     )
     message = models.ForeignKey(
         "message.Message",
@@ -104,8 +103,9 @@ class Mailing(models.Model):
         return f"Рассылка [{self.get_status_display()}] — {self.first_send or 'не назначено'}"
 
     def clean(self):
-        if self.end_send <= self.first_send:
-            raise ValidationError('Дата окончания отправки должна быть позже даты первой отправки.')
+        if self.first_send and self.end_send:
+            if self.end_send <= self.first_send:
+                raise ValidationError('Дата окончания отправки должна быть позже даты первой отправки.')
 
 
 

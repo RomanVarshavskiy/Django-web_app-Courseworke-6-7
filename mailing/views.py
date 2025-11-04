@@ -1,12 +1,20 @@
-from django.shortcuts import render
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.mail import send_mail
+from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse_lazy, reverse
+from django.views import View
 from django.views.generic import ListView, CreateView, DetailView, UpdateView, DeleteView
 
 from mailing.forms import RecipientForm, MailingForm
-from mailing.models import Recipient, Mailing
+from mailing.models import Recipient, Mailing, OnDemandSend, Attempt
+
+from django.utils import timezone
+from django.conf import settings
+from django.contrib import messages
 
 
-class RecipientCreateView(CreateView):
+
+class RecipientCreateView(LoginRequiredMixin, CreateView):
     """Создание нового получателя (Recipient).
 
     Настройки:
@@ -32,7 +40,7 @@ class RecipientListView(ListView):
     context_object_name = 'recipients'
 
 
-class RecipientDetailView(DetailView):
+class RecipientDetailView(LoginRequiredMixin, DetailView):
     """Детальная страница получателя.
 
     Настройки:
@@ -44,7 +52,7 @@ class RecipientDetailView(DetailView):
     context_object_name = 'recipient'
 
 
-class RecipientUpdateView(UpdateView):
+class RecipientUpdateView(LoginRequiredMixin, UpdateView):
     """Редактирование существующего получателя.
 
     Настройки:
@@ -62,7 +70,7 @@ class RecipientUpdateView(UpdateView):
         return reverse_lazy('mailing:recipient_detail', args=[self.kwargs.get('pk')])
 
 
-class RecipientDeleteView(DeleteView):
+class RecipientDeleteView(LoginRequiredMixin, DeleteView):
     """Удаление получателя.
 
     Настройки:
@@ -75,7 +83,7 @@ class RecipientDeleteView(DeleteView):
 
 
 
-class MailingCreateView(CreateView):
+class MailingCreateView(LoginRequiredMixin, CreateView):
     """Создание нового получателя (Mailing).
 
     Настройки:
@@ -101,7 +109,7 @@ class MailingListView(ListView):
     context_object_name = 'mailings'
 
 
-class MailingDetailView(DetailView):
+class MailingDetailView(LoginRequiredMixin, DetailView):
     """Детальная страница рассылки.
 
     Настройки:
@@ -113,7 +121,7 @@ class MailingDetailView(DetailView):
     context_object_name = 'mailing'
 
 
-class MailingUpdateView(UpdateView):
+class MailingUpdateView(LoginRequiredMixin, UpdateView):
     """Редактирование существующей рассылки.
 
     Настройки:
@@ -132,7 +140,7 @@ class MailingUpdateView(UpdateView):
         return reverse_lazy('mailing:mailing_detail', args=[self.kwargs.get('pk')])
 
 
-class MailingDeleteView(DeleteView):
+class MailingDeleteView(LoginRequiredMixin, DeleteView):
     """Удаление рассылки.
 
     Настройки:
@@ -167,3 +175,61 @@ def home(request):
         },
     )
 
+class MailingSendNowView(LoginRequiredMixin, View):
+    """Ручной запуск рассылки из UI."""
+    def post(self, request, pk):
+        mailing = get_object_or_404(Mailing, pk=pk)
+        # Создаем запись запуска
+        ondemand = OnDemandSend.objects.create(
+            mailing=mailing,
+            initiated_by=f"ui:{request.user.id}",
+            note="Запуск из интерфейса"
+        )
+        try:
+            ondemand.full_clean()
+            ondemand.mark_started()
+            # Простейшая синхронная отправка писем (можно заменить на Celery/очередь)
+            message_obj = mailing.message
+            recipients = list(mailing.recipients.all())
+            success = True
+            error_text = ""
+
+            for r in recipients:
+                try:
+                    send_mail(
+                        subject=message_obj.subject if hasattr(message_obj, "subject") else (str(message_obj) or "Сообщение"),
+                        message=getattr(message_obj, "body", "") or str(message_obj),
+                        from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
+                        recipient_list=[r.email],
+                        fail_silently=False,
+                    )
+                    Attempt.objects.create(
+                        status=Attempt.Status.SUCCESS,
+                        server_response="OK",
+                        mailing=mailing,
+                        recipient=r,
+                        message=message_obj,
+                    )
+                except Exception as e:
+                    success = False
+                    Attempt.objects.create(
+                        status=Attempt.Status.UNSUCCESS,
+                        server_response=str(e),
+                        mailing=mailing,
+                        recipient=r,
+                        message=message_obj,
+                    )
+                    # продолжаем попытки другим получателям, но финальный статус будет FAILED
+                    error_text = error_text or str(e)
+
+            ondemand.mark_finished(success=success, error_text=error_text)
+            if success:
+                messages.success(request, "Рассылка отправлена.")
+            else:
+                messages.error(request, f"Отправка выполнена с ошибками: {error_text}")
+        except Exception as e:
+            ondemand.mark_finished(success=False, error_text=str(e))
+            messages.error(request, f"Не удалось запустить рассылку: {e}")
+
+        return redirect(reverse('mailing:mailing_detail', args=[pk]))
+# ... existing code ...
