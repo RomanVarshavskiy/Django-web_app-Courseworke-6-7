@@ -9,8 +9,10 @@
     <p>Ф. И. О.: {{ recipient.full_name }}</p>
     <p>Email: {{ recipient.email }}</p>
     <p>Комментарий: {{ recipient.comment }}</p>
+    {% if user.is_superuser or recipient.owner_id == user.id %}
     <a href="{% url 'mailing:recipient_update' recipient.pk %}" class="btn btn-secondary">Редактировать</a>
     <a href="{% url 'mailing:recipient_delete' recipient.pk %}" class="btn btn-danger">Удалить</a>
+    {% endif %}
     <a href="{% url 'mailing:recipients_list' %}" class="btn btn-primary">Вернуться к списку</a>
 </div>
 {% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Список пользователей{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+    <h1 class="mb-4">Список пользователей сервиса</h1>
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+            <tr>
+                <th scope="col">Username</th>
+                <th scope="col" class="text-start">Email</th>
+                <th scope="col">Avatar</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for user in users %}
+            <tr>
+                <td>
+                    <a>{{ user.username }}</a>
+                </td>
+                <td class="text-start">
+                    <a href="mailto:{{ user.email }}" class="text-decoration-none text-black">{{ user.email }}</a>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

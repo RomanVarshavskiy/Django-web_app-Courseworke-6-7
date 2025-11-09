@@ -1,5 +1,6 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.core.mail import send_mail
+from django.http import HttpResponseForbidden
 from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse_lazy, reverse
 from django.views import View
@@ -12,9 +13,10 @@ from django.utils import timezone
 from django.conf import settings
 from django.contrib import messages
 
+from mixins import OwnerRequiredMixin, OwnerQuerysetMixin, OwnerCreateMixin
 
 
-class RecipientCreateView(LoginRequiredMixin, CreateView):
+class RecipientCreateView(LoginRequiredMixin, OwnerCreateMixin, CreateView):
     """Создание нового получателя (Recipient).
 
     Настройки:
@@ -27,15 +29,8 @@ class RecipientCreateView(LoginRequiredMixin, CreateView):
     template_name = 'recipient/recipient_form.html'
     success_url = reverse_lazy('mailing:recipients_list')
 
-    def form_valid(self, form):
-        """Автопривязка владельца к текущему пользователю."""
-        recipient = form.save(commit=False)
-        recipient.owner = self.request.user
-        recipient.save()
-        return super().form_valid(form)
 
-
-class RecipientListView(ListView):
+class RecipientListView(LoginRequiredMixin, OwnerRequiredMixin, OwnerQuerysetMixin, ListView):
     """Список получателей.
 
     Настройки:
@@ -47,7 +42,7 @@ class RecipientListView(ListView):
     context_object_name = 'recipients'
 
 
-class RecipientDetailView(LoginRequiredMixin, DetailView):
+class RecipientDetailView(LoginRequiredMixin, OwnerRequiredMixin, OwnerQuerysetMixin, DetailView):
     """Детальная страница получателя.
 
     Настройки:
@@ -59,7 +54,7 @@ class RecipientDetailView(LoginRequiredMixin, DetailView):
     context_object_name = 'recipient'
 
 
-class RecipientUpdateView(LoginRequiredMixin, UpdateView):
+class RecipientUpdateView(LoginRequiredMixin, PermissionRequiredMixin, OwnerRequiredMixin, UpdateView):
     """Редактирование существующего получателя.
 
     Настройки:
@@ -71,13 +66,14 @@ class RecipientUpdateView(LoginRequiredMixin, UpdateView):
     form_class = RecipientForm
     template_name = 'recipient/recipient_form.html'
     success_url = reverse_lazy('mailing:recipients_list')
+    permission_required = 'mailing.change_recipient'
 
     def get_success_url(self):
         """Возвращает URL детальной страницы после успешного сохранения объекта."""
         return reverse_lazy('mailing:recipient_detail', args=[self.kwargs.get('pk')])
 
 
-class RecipientDeleteView(LoginRequiredMixin, DeleteView):
+class RecipientDeleteView(LoginRequiredMixin, PermissionRequiredMixin, OwnerRequiredMixin, DeleteView):
     """Удаление получателя.
 
     Настройки:
@@ -87,11 +83,11 @@ class RecipientDeleteView(LoginRequiredMixin, DeleteView):
     model = Recipient
     template_name = 'recipient/recipient_confirm_delete.html'
     success_url = reverse_lazy('mailing:recipients_list')
+    permission_required = 'mailing.delete_recipient'
 
 
-
-class MailingCreateView(LoginRequiredMixin, CreateView):
-    """Создание нового получателя (Mailing).
+class MailingCreateView(LoginRequiredMixin, OwnerCreateMixin, CreateView):
+    """Создание новой рассылки (Mailing).
 
     Настройки:
     - fields: редактируемые поля формы;
@@ -103,14 +99,8 @@ class MailingCreateView(LoginRequiredMixin, CreateView):
     template_name = 'mailing/mailing_form.html'
     success_url = reverse_lazy('mailing:mailings_list')
 
-    def form_valid(self, form):
-        """Автопривязка владельца к текущему пользователю."""
-        mailing = form.save(commit=False)
-        mailing.owner = self.request.user
-        mailing.save()
-        return super().form_valid(form)
 
-class MailingListView(ListView):
+class MailingListView(LoginRequiredMixin, OwnerRequiredMixin, OwnerQuerysetMixin, ListView):
     """Список рассылок.
 
     Настройки:
@@ -120,9 +110,10 @@ class MailingListView(ListView):
     model = Mailing
     template_name = 'mailing/mailings_list.html'
     context_object_name = 'mailings'
+    # permission_required = 'mailing.view_mailing'
 
 
-class MailingDetailView(LoginRequiredMixin, DetailView):
+class MailingDetailView(LoginRequiredMixin, OwnerRequiredMixin, OwnerQuerysetMixin, DetailView):
     """Детальная страница рассылки.
 
     Настройки:
@@ -134,7 +125,7 @@ class MailingDetailView(LoginRequiredMixin, DetailView):
     context_object_name = 'mailing'
 
 
-class MailingUpdateView(LoginRequiredMixin, UpdateView):
+class MailingUpdateView(LoginRequiredMixin, PermissionRequiredMixin, OwnerRequiredMixin, UpdateView):
     """Редактирование существующей рассылки.
 
     Настройки:
@@ -146,6 +137,7 @@ class MailingUpdateView(LoginRequiredMixin, UpdateView):
     form_class = MailingForm
     template_name = 'mailing/mailing_form.html'
     success_url = reverse_lazy('mailing:mailings_list')
+    permission_required = 'mailing.change_mailing'
 
 
     def get_success_url(self):
@@ -153,7 +145,7 @@ class MailingUpdateView(LoginRequiredMixin, UpdateView):
         return reverse_lazy('mailing:mailing_detail', args=[self.kwargs.get('pk')])
 
 
-class MailingDeleteView(LoginRequiredMixin, DeleteView):
+class MailingDeleteView(LoginRequiredMixin, PermissionRequiredMixin, OwnerRequiredMixin, DeleteView):
     """Удаление рассылки.
 
     Настройки:
@@ -163,6 +155,7 @@ class MailingDeleteView(LoginRequiredMixin, DeleteView):
     model = Mailing
     template_name = 'mailing/mailing_confirm_delete.html'
     success_url = reverse_lazy('mailing:mailings_list')
+    permission_required = 'mailing.delete_mailing'
 
 
 def home(request):
@@ -207,6 +200,9 @@ class MailingSendNowView(LoginRequiredMixin, View):
     """Ручной запуск рассылки из UI."""
     def post(self, request, pk):
         mailing = get_object_or_404(Mailing, pk=pk)
+        # Проверка прав запуска рассылки
+        if not (request.user.is_superuser or mailing.owner_id == request.user.id):
+            return HttpResponseForbidden("Недостаточно прав")
         # Создаем запись запуска
         ondemand = OnDemandSend.objects.create(
             mailing=mailing,
@@ -260,4 +256,3 @@ class MailingSendNowView(LoginRequiredMixin, View):
             messages.error(request, f"Не удалось запустить рассылку: {e}")
 
         return redirect(reverse('mailing:mailing_detail', args=[pk]))
-# ... existing code ...

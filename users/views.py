@@ -1,9 +1,10 @@
 import secrets
 
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.contrib.auth.models import Group
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy, reverse
-from django.views.generic import CreateView, UpdateView
+from django.views.generic import CreateView, UpdateView, ListView
 from django.core.mail import send_mail
 
 from config.settings import EMAIL_HOST_USER
@@ -23,6 +24,9 @@ class RegisterView(CreateView):
         token = secrets.token_hex(16)
         user.token = token
         user.save()
+        # Добавляем пользователя в группу "User"
+        group, _ = Group.objects.get_or_create(name="Users")
+        user.groups.add(group)
         host = self.request.get_host()
         url = f"http://{host}/users/email-confirm/{token}/"
         send_mail(
@@ -51,5 +55,17 @@ class ProfileUpdateView(LoginRequiredMixin, UpdateView):
 
     def get_success_url(self):
         return reverse_lazy("users:profile_edit")
+
+class CustomUserListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
+    """Список рассылок.
+
+    Настройки:
+    - template_name: шаблон списка;
+    - context_object_name: имя списка объектов в контексте.
+    """
+    model = CustomUser
+    template_name = 'users/users_list.html'
+    context_object_name = 'users'
+    permission_required = 'users.view_customuser'
 
 

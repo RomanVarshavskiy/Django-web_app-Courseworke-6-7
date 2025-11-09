@@ -28,10 +28,12 @@
                     <a href="mailto:{{ recipient.email }}" class="text-decoration-none text-black">{{ recipient.email }}</a>
                 </td>
                 <td class="text-end">
+                    {% if user.is_superuser or recipient.owner_id == user.id %}
                     <div class="btn-group btn-group-sm" role="group">
                         <a href="{% url 'mailing:recipient_update' recipient.id %}" class="btn btn-sm btn-secondary">Редактировать</a>
                         <a href="{% url 'mailing:recipient_delete' recipient.id %}" class="btn btn-sm btn-danger">Удалить</a>
                     </div>
+                    {% endif %}
                 </td>
             </tr>
             {% endfor %}

@@ -24,10 +24,12 @@
                     <a href="{% url 'message:message_detail' message.id %}">{{ message.theme }}</a>
                 </td>
                 <td class="text-end">
+                    {% if user.is_superuser or message.owner_id == user.id %}
                     <div class="btn-group btn-group-sm" role="group">
                         <a href="{% url 'message:message_update' message.id %}" class="btn btn-sm btn-secondary">Редактировать</a>
                         <a href="{% url 'message:message_delete' message.id %}" class="btn btn-sm btn-danger">Удалить</a>
                     </div>
+                    {% endif %}
                 </td>
             </tr>
             {% endfor %}

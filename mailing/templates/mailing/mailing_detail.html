@@ -19,12 +19,15 @@
             нет получателей
         {% endif %}
     </p>
+    {% if user.is_superuser or mailing.owner_id == user.id %}
     <a href="{% url 'mailing:mailing_update' mailing.pk %}" class="btn btn-secondary">Редактировать</a>
     <a href="{% url 'mailing:mailing_delete' mailing.pk %}" class="btn btn-danger">Удалить</a>
-    <a href="{% url 'mailing:mailings_list' %}" class="btn btn-primary">Вернуться к списку</a>
-    <form method="post" action="{% url 'mailing:mailing_send_now' mailing.pk %}" style="display:inline;">
+    <form method="post" action="#" style="display:inline;">
       {% csrf_token %}
       <button type="submit" class="btn btn-success">Отправить сейчас</button>
     </form>
+    {% endif %}
+    <a href="{% url 'mailing:mailings_list' %}" class="btn btn-primary">Вернуться к списку</a>
+
 </div>
 {% endblock %}

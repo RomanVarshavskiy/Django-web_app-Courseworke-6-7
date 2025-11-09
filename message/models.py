@@ -44,6 +44,7 @@ class Message(models.Model):
 
 class SendMessageDemand(models.Model):
     """Отправка сообщений по требованию"""
+    pass
 
 
 

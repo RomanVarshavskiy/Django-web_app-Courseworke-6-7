@@ -8,8 +8,10 @@
     <h2>{{ message.theme }}</h2>
     <p>Тема письма: {{ message.theme }}</p>
     <p>Сообщение: {{ message.body }}</p>
+    {% if user.is_superuser or message.owner_id == user.id %}
     <a href="{% url 'message:message_update' message.pk %}" class="btn btn-secondary">Редактировать</a>
     <a href="{% url 'message:message_delete' message.pk %}" class="btn btn-danger">Удалить</a>
+    {% endif %}
     <a href="{% url 'message:messages_list' %}" class="btn btn-primary">Вернуться к списку</a>
 </div>
 {% endblock %}
