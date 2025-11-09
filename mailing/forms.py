@@ -35,6 +35,14 @@ class MailingForm(forms.ModelForm):
             "end_send": forms.DateTimeInput(attrs={"type": "datetime-local"}),
         }
 
+class MailingDisableForm(forms.ModelForm):
+
+    class Meta:
+        model = Mailing
+        fields = ("status",)
+        widgets = {
+            "status": forms.Select(),
+        }
 
 class AttemptForm(forms.ModelForm):
 

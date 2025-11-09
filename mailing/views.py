@@ -6,7 +6,7 @@ from django.urls import reverse_lazy, reverse
 from django.views import View
 from django.views.generic import ListView, CreateView, DetailView, UpdateView, DeleteView
 
-from mailing.forms import RecipientForm, MailingForm
+from mailing.forms import RecipientForm, MailingForm, MailingDisableForm
 from mailing.models import Recipient, Mailing, OnDemandSend, Attempt
 
 from django.utils import timezone
@@ -156,6 +156,22 @@ class MailingDeleteView(LoginRequiredMixin, PermissionRequiredMixin, OwnerRequir
     template_name = 'mailing/mailing_confirm_delete.html'
     success_url = reverse_lazy('mailing:mailings_list')
     permission_required = 'mailing.delete_mailing'
+
+
+class MailingDisableView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
+    """Действие «отключить рассылку»: переводим в статус COMPLETED."""
+    model = Mailing
+    form_class = MailingDisableForm
+    permission_required = 'mailing.can_disable_mailings'
+    success_url = reverse_lazy('mailing:mailings_list')
+
+    def post(self, request, *args, **kwargs):
+        mailing = self.get_object()
+        # Логика отключения (например, принудительно завершить)
+        mailing.status = Mailing.Status.COMPLETED
+        mailing.save(update_fields=["status"])
+        # return redirect(self.get_success_url())
+        return redirect('mailing:mailings_list')
 
 
 def home(request):

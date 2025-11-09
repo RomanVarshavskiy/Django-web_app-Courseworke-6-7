@@ -2,7 +2,7 @@ from django.contrib.auth.views import LoginView, LogoutView, PasswordResetView, 
 from django.urls import path, reverse_lazy
 from users.apps import UsersConfig
 from users.forms import CustomUserLoginForm
-from users.views import RegisterView, email_verification, ProfileUpdateView, CustomUserListView
+from users.views import RegisterView, email_verification, ProfileUpdateView, CustomUserListView, BlockUserView
 
 app_name = UsersConfig.name
 
@@ -13,6 +13,7 @@ urlpatterns = [
     path('email-confirm/<str:token>/', email_verification, name='email-confirm'),
     path('profile/edit/', ProfileUpdateView.as_view(), name='profile_edit'),
     path("users_list/", CustomUserListView.as_view(), name="users_list"),
+    path("user_block/<int:pk>/", BlockUserView.as_view(), name="user_block"),
 
     # Сброс пароля (стандартные вью)
     path('password-reset/', PasswordResetView.as_view(

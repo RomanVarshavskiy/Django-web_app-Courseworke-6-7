@@ -32,6 +32,9 @@
                     <a href="{% url 'mailing:mailing_detail' mailing.id %}">{{ mailing.first_send }}</a>
                 </td>
                 <td class="text-end">
+                    {% if user.is_superuser or perms.mailing.can_disable_mailings %}
+                        <a href="{% url 'mailing:mailing_disable' mailing.pk %}" class="btn btn-sm btn-secondary">Отключить рассылку</a>
+                    {% endif %}
                     {% if user.is_superuser or mailing.owner_id == user.id %}
                     <div class="btn-group btn-group-sm" role="group">
                         <a href="{% url 'mailing:mailing_update' mailing.id %}" class="btn btn-sm btn-secondary">Редактировать</a>

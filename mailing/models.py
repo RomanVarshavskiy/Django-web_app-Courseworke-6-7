@@ -117,6 +117,9 @@ class Mailing(models.Model):
         verbose_name = "Рассылка"
         verbose_name_plural = "Рассылки"
         ordering = ["-first_send"]
+        permissions = [
+            ("can_disable_mailings", "Может отключать рассылки"),
+        ]
 
     def __str__(self):
         """Читаемое представление рассылки со статусом и датой первой отправки."""

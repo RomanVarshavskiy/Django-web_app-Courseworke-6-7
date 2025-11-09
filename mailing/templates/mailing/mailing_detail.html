@@ -20,12 +20,15 @@
         {% endif %}
     </p>
     {% if user.is_superuser or mailing.owner_id == user.id %}
-    <a href="{% url 'mailing:mailing_update' mailing.pk %}" class="btn btn-secondary">Редактировать</a>
-    <a href="{% url 'mailing:mailing_delete' mailing.pk %}" class="btn btn-danger">Удалить</a>
-    <form method="post" action="#" style="display:inline;">
-      {% csrf_token %}
-      <button type="submit" class="btn btn-success">Отправить сейчас</button>
-    </form>
+        <a href="{% url 'mailing:mailing_update' mailing.pk %}" class="btn btn-secondary">Редактировать</a>
+        <a href="{% url 'mailing:mailing_delete' mailing.pk %}" class="btn btn-danger">Удалить</a>
+        <form method="post" action="{% url 'mailing:mailing_send_now' mailing.pk %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-success">Отправить сейчас</button>
+        </form>
+    {% endif %}
+    {% if user.is_superuser or perms.mailing.can_disable_mailings %}
+        <a href="{% url 'mailing:mailing_disable' mailing.pk %}" class="btn btn-secondary">Отключить рассылку</a>
     {% endif %}
     <a href="{% url 'mailing:mailings_list' %}" class="btn btn-primary">Вернуться к списку</a>
 

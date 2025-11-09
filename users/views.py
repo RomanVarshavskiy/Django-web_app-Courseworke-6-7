@@ -2,6 +2,7 @@ import secrets
 
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.contrib.auth.models import Group
+from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy, reverse
 from django.views.generic import CreateView, UpdateView, ListView
@@ -57,7 +58,7 @@ class ProfileUpdateView(LoginRequiredMixin, UpdateView):
         return reverse_lazy("users:profile_edit")
 
 class CustomUserListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
-    """Список рассылок.
+    """Список пользователей.
 
     Настройки:
     - template_name: шаблон списка;
@@ -68,4 +69,24 @@ class CustomUserListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     context_object_name = 'users'
     permission_required = 'users.view_customuser'
 
+class BlockUserView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
+    """Для блокировки пользователя (ставим is_active=False)."""
+    model = CustomUser
+    fields = []  # форма не нужна, действие — флаг
+    permission_required = 'users.can_block_users'
+    success_url = reverse_lazy("users:users_list")
+
+    def post(self, request, *args, **kwargs):
+        user_to_block = self.get_object()
+
+        # запрет блокировки себя и суперпользователей
+        if user_to_block == request.user or user_to_block.is_superuser:
+            return HttpResponseForbidden("Нельзя блокировать этого пользователя.")
+
+        if not user_to_block.is_active:
+            return redirect("users:users_list")
+
+        user_to_block.is_active = False
+        user_to_block.save(update_fields=["is_active"])
+        return redirect("users:users_list")
 
