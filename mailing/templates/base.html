@@ -1,83 +1,67 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}SendMsg{% endblock %}</title>
     <link rel="stylesheet" href="/static/css/bootstrap.min.css">
+    <style>
+        /* Фиксированный хедер */
+        header.site-header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1030;
+        }
+        /* Фиксированный сайдбар слева */
+        .sidebar-fixed {
+            position: fixed;
+            top: 56px;          /* высота header */
+            left: 0;
+            width: 280px;
+            height: calc(100vh - 56px);
+            z-index: 1020;
+            background: var(--bs-body-bg, #fff);
+            border-right: 1px solid rgba(0,0,0,.1);
+        }
+        /* Отступы для основного контента */
+        body.with-header-offset {
+            padding-top: 56px;  /* высота header */
+            padding-bottom: 56px; /* = высота footer */
+        }
+        .content-wrap {
+            margin-left: 280px; /* ширина сайдбара */
+            padding: 1rem;
+        }
 
-
+        footer.site-footer {
+            margin-left: 280px; /* чтобы не наезжал на сайдбар */
+            background: var(--bs-body-bg, #fff);
+            background-color: #e9ecef; /* темный фон */
+<!--            color: #fff;               /* контрастный текст */-->
+            border-top: 1px solid rgba(0,0,0,.1);
+        }
+    </style>
 </head>
-<header>
-{% include 'includes/header.html' %}
-</header>
-<body>
-    <div class="container px-3 pt-md-5">
+<body class="with-header-offset">
+    <header class="site-header">
+        {% include 'includes/header.html' %}
+    </header>
 
+    <aside class="sidebar-fixed">
+        {% include 'includes/sidebar.html' %}
+    </aside>
+
+    <main class="content-wrap">
         {% block content %}
         {% endblock %}
+    </main>
 
-        <footer class="pt-4 my-md-5 pt-md-5 border-top">
-            <div class="row">
-                <div class="col-12 col-md">
-                    SendMsg
-                    <small class="d-block mb-3 text-muted">&copy; 2025</small>
-                </div>
-                <div class="col-6 col-md">
-                    <h5>О нас</h5>
-                    <ul class="list-unstyled text-small">
-                        <li><a class="text-muted" href="#">Контакты</a></li>
-                        <li><a class="text-muted" href="#">Реквизиты</a></li>
-                        <li><a class="text-muted" href="#">Отзывы</a></li>
-                    </ul>
-                </div>
-                <div class="col-6 col-md">
-                    <h5>Инструменты</h5>
-                    <ul class="list-unstyled text-small">
-                        <li><a class="text-muted" href="#">Конструктор писем</a></li>
-                        <li><a class="text-muted" href="#">Шаблоны</a></li>
-                    </ul>
-                </div>
-                <div class="col-6 col-md">
-                    <h5>Журнал</h5>
-                    <ul class="list-unstyled text-small">
-                        <li><a class="text-muted" href="#">Читать</a></li>
-                        <li><a class="text-muted" href="#">Реклама</a></li>
-                    </ul>
-                </div>
-                <div class="col-6 col-md">
-                    <h5>Техподдержка</h5>
-                    <ul class="list-unstyled text-small">
-                        <li><a class="text-muted" href="#">support@sendmsg.com</a></li>
-                        <li class="elementor-icon-list-item">
-                            <a href="#">
-                                <span class="elementor-icon-list-icon">
-							<i aria-hidden="true" class="fas fa-mobile-alt"></i>
-                                </span>
-                                <span class="elementor-icon-list-text">+375 17 XXX-XX-XX</span>
-                            </a>
-                        </li>
-                        <li class="elementor-icon-list-item">
-                            <a href="#">
-                                <span class="elementor-icon-list-icon">
-							<i aria-hidden="true" class="fas fa-mobile-alt"></i>
-                                </span>
-                                <span class="elementor-icon-list-text">+375 29 XXX-XX-XX</span>
-                            </a>
-                        </li>
-<!--                        <li class="elementor-icon-list-item">-->
-<!--                            <a href="#">-->
-<!--                                <span class="elementor-icon-list-icon">-->
-<!--							<i aria-hidden="true" class="fas fa-envelope"></i>-->
-<!--                                </span>-->
-<!--                                <span class="elementor-icon-list-text">info@exemple.by</span>-->
-<!--                            </a>-->
-<!--                        </li>-->
-                    </ul>
-                </div>
-            </div>
-        </footer>
-    </div>
+    <footer class="site-footer">
+        <div class="container">
+            {% include 'includes/footer.html' %}
+        </div>
+    </footer>
+
     <script src="/static/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -13,6 +13,7 @@ from django.utils import timezone
 from django.conf import settings
 from django.contrib import messages
 
+from mailing.services import get_recipients_from_cache
 from mixins import OwnerRequiredMixin, OwnerQuerysetMixin, OwnerCreateMixin
 
 
@@ -40,6 +41,9 @@ class RecipientListView(LoginRequiredMixin, OwnerRequiredMixin, OwnerQuerysetMix
     model = Recipient
     template_name = 'recipient/recipients_list.html'
     context_object_name = 'recipients'
+
+    def get_queryset(self):
+        return get_recipients_from_cache()
 
 
 class RecipientDetailView(LoginRequiredMixin, OwnerRequiredMixin, OwnerQuerysetMixin, DetailView):

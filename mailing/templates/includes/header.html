@@ -1,38 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="d-none">
+    <symbol id="paper-plane" viewBox="0 0 16 16">
+        <path d="M16 0 6 9l-2 7 3.5-3.5L16 0z"/>
+        <path d="M16 0 5.5 9.5 6.5 6.5 16 0z"/>
+    </symbol>
+</svg>
 <nav class="navbar navbar-expand-md navbar-dark bg-dark shadow-sm">
     <div class="container">
         <a href="{% url 'mailing:home' %}" class="navbar-brand d-flex align-items-center">
+            <svg class="bi pe-none me-2" width="40" height="32" aria-hidden="true" style="fill: currentColor;">
+                <use xlink:href="#paper-plane"></use>
+            </svg>
             <strong>SendMsg</strong>
         </a>
-        <!-- Ссылки навигации -->
-        <ul class="nav navbar-nav ms-auto mb-2 mb-md-0">
+        <form class="mx-auto flex-grow-1 px-3 d-none d-lg-block" role="search" style="max-width: 320px;">
+            <input type="search" class="form-control form-control-dark text-bg-white"
+                   placeholder="Поиск..."
+                   aria-label="Search">
+        </form>
+        <ul class="mx-auto nav navbar-nav ms-auto mb-2 mb-md-0">
             <li class="nav-item">
-              <a class="nav-link" href="{% url 'mailing:home' %}">Главная</a>
+                <a class="nav-link" href="{% url 'mailing:home' %}">Главная</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="#scrollspyHeading2">Возможности</a>
+                <a class="nav-link" href="#scrollspyHeading2">Возможности</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="#scrollspyHeading2">Цены</a>
+                <a class="nav-link" href="#scrollspyHeading2">Цены</a>
             </li>
             <li class="nav-item dropdown">
-              <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">Ресурсы</a>
-              <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="{% url 'mailing:recipients_list' %}">Управление клиентами</a></li>
-                <li><a class="dropdown-item" href="{% url 'message:messages_list' %}">Управление сообщениями</a></li>
-                <li><a class="dropdown-item" href="{% url 'mailing:mailings_list' %}">Управление рассылками</a></li>
-                <li><hr class="dropdown-divider"></li>
-                {% if user.is_superuser or perms.users.view_customuser %}
-                <li><a class="dropdown-item" href="{% url 'users:users_list' %}">Список пользователей сервиса</a></li>
-                {% endif %}
-                <li><a class="dropdown-item" href="#scrollspyHeading5">Отправка сообщений по требованию</a></li>
-                <li><a class="dropdown-item" href="#scrollspyHeading5">Попытки рассылок</a></li>
-              </ul>
+                <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button"
+                   aria-expanded="false">Ресурсы</a>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{% url 'mailing:recipients_list' %}">Управление клиентами</a>
+                    </li>
+                    <li><a class="dropdown-item" href="{% url 'message:messages_list' %}">Управление сообщениями</a>
+                    </li>
+                    <li><a class="dropdown-item" href="{% url 'mailing:mailings_list' %}">Управление рассылками</a></li>
+                    <li>
+                        <hr class="dropdown-divider">
+                    </li>
+                    {% if user.is_superuser or perms.users.view_customuser %}
+                    <li><a class="dropdown-item" href="{% url 'users:users_list' %}">Список пользователей сервиса</a>
+                    </li>
+                    {% endif %}
+                    <li><a class="dropdown-item" href="#scrollspyHeading5">Отправка сообщений по требованию</a></li>
+                    <li><a class="dropdown-item" href="#scrollspyHeading5">Попытки рассылок</a></li>
+                </ul>
             </li>
         </ul>
+
         <div class="d-flex ms-auto gap-2">
             {% if user.is_authenticated %}
             <div class="dropdown">
-                <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                        aria-expanded="false">
                     {{ user.username }}
                 </button>
                 <ul class="dropdown-menu dropdown-menu-dark">
