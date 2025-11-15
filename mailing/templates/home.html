@@ -42,7 +42,11 @@
       <div class="card text-bg-light h-100">
         <div class="card-body">
           <h5 class="card-title">Всего рассылок</h5>
-          <p class="display-6 mb-0">{{ total_mailings }}</p>
+            {% if is_admin_or_manager %}
+                <p class="display-6 mb-0">{{ total_mailings }}</p>
+            {% else %}
+                <p class="display-6 mb-0">{{ user_mailings_count }}</p>
+            {% endif %}
         </div>
       </div>
     </div>
@@ -50,7 +54,11 @@
       <div class="card text-bg-light h-100">
         <div class="card-body">
           <h5 class="card-title">Активных («Запущена»)</h5>
-          <p class="display-6 mb-0">{{ active_mailings }}</p>
+            {% if is_admin_or_manager %}
+                <p class="display-6 mb-0">{{ active_mailings }}</p>
+            {% else %}
+                <p class="display-6 mb-0">{{ user_active_mailings }}</p>
+            {% endif %}
         </div>
       </div>
     </div>
@@ -58,7 +66,11 @@
       <div class="card text-bg-light h-100">
         <div class="card-body">
           <h5 class="card-title">Уникальных получателей</h5>
-          <p class="display-6 mb-0">{{ unique_recipients }}</p>
+            {% if is_admin_or_manager %}
+                <p class="display-6 mb-0">{{ unique_recipients }}</p>
+            {% else %}
+                <p class="display-6 mb-0">{{ user_unique_recipients }}</p>
+            {% endif %}
         </div>
       </div>
     </div>

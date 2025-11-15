@@ -179,7 +179,8 @@ class MailingSendView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
         mailing = self.get_object()
         # Логика отправки рассылки
         mailing.status = Mailing.Status.RUNNING
-        mailing.save(update_fields=["status"])
+        mailing.end_send = timezone.now()
+        mailing.save(update_fields=["status", "end_send"])
         return redirect('mailing:mailings_list')
 
 
@@ -194,7 +195,8 @@ class MailingDisableView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView
         mailing = self.get_object()
         # Логика отключения (например, принудительно завершить)
         mailing.status = Mailing.Status.COMPLETED
-        mailing.save(update_fields=["status"])
+        mailing.end_send = timezone.now()
+        mailing.save(update_fields=["status", "end_send"])
         return redirect('mailing:mailings_list')
 
 
@@ -215,13 +217,46 @@ def home(request):
     user_success_attempts = 0
     user_failed_attempts = 0
     user_total_sent_messages = 0
+    user_mailings_count = 0
+    user_active_mailings = 0
+    user_unique_recipients = 0
+    is_admin_or_manager = False
     if request.user.is_authenticated:
+        # суперюзер и менеджер видят всех
+        is_admin_or_manager = (
+                request.user.is_superuser
+                or request.user.groups.filter(name="Manager").exists()
+        )
+
+        # Все рассылки пользователя
         user_mailings = Mailing.objects.filter(owner=request.user)
+        user_mailings_count = user_mailings.count()
+
+        # Активные рассылки пользователя
+        user_active_mailings = user_mailings.filter(
+            status=Mailing.Status.RUNNING
+        ).count()
+
+        # Уникальные получатели в его активных рассылках
+        user_unique_recipients = (
+            Recipient.objects.filter(
+                mailings__owner=request.user,
+                mailings__status=Mailing.Status.RUNNING,
+            )
+            .distinct()
+            .count()
+        )
+
+        # Попытки отправки по его рассылкам
         user_attempts = Attempt.objects.filter(mailing__in=user_mailings)
-        user_success_attempts = user_attempts.filter(status=Attempt.Status.SUCCESS).count()
-        user_failed_attempts = user_attempts.filter(status=Attempt.Status.UNSUCCESS).count()
-        # Отправленные сообщения считаем как число успешных Attempt
+        user_success_attempts = user_attempts.filter(
+            status=Attempt.Status.SUCCESS
+        ).count()
+        user_failed_attempts = user_attempts.filter(
+            status=Attempt.Status.UNSUCCESS
+        ).count()
         user_total_sent_messages = user_success_attempts
+
 
     return render(
         request,
@@ -233,6 +268,10 @@ def home(request):
             "user_success_attempts": user_success_attempts,
             "user_failed_attempts": user_failed_attempts,
             "user_total_sent_messages": user_total_sent_messages,
+            "user_mailings_count": user_mailings_count,
+            "user_active_mailings": user_active_mailings,
+            "user_unique_recipients": user_unique_recipients,
+            "is_admin_or_manager": is_admin_or_manager,
         },
     )
 

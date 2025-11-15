@@ -60,12 +60,14 @@
             </a>
         </li>
         <li>
+            {% if perms.message.add_message %}
             <a href="{% url 'message:messages_list' %}" class="nav-link link-body-emphasis">
                 <svg class="bi pe-none me-2" width="16" height="16" aria-hidden="true">
                     <use xlink:href="#chat-dots"></use>
                 </svg>
                 Сообщения
             </a>
+            {% endif %}
         </li>
         <li>
             <a href="{% url 'mailing:mailings_list' %}" class="nav-link link-body-emphasis">
@@ -76,12 +78,14 @@
             </a>
         </li>
         <li>
+            {% if perms.users.can_block_users %}
             <a href="{% url 'users:users_list' %}" class="nav-link link-body-emphasis">
                 <svg class="bi pe-none me-2" width="16" height="16" aria-hidden="true">
                     <use xlink:href="#people"></use>
                 </svg>
                 Пользователи сервиса
             </a>
+            {% endif %}
         </li>
     </ul>
 </div>

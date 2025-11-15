@@ -16,11 +16,11 @@
     </div>
     <div class="card-body p-3">
         <h5 class="card-title">Дата и время первой отправки:</h5>
-        <p class="card-text">{{ mailing.first_send|date:"d M Y H:m" }}</p>
+        <p class="card-text">{{ mailing.first_send|date:"d M Y H:i" }}</p>
     </div>
     <div class="card-body p-3">
         <h5 class="card-title">Дата и время окончания отправки:</h5>
-        <p class="card-text">{{ mailing.end_send|date:"d M Y H:m" }}</p>
+        <p class="card-text">{{ mailing.end_send|date:"d M Y H:i" }}</p>
     </div>
     <div class="card-body p-3">
         <h5 class="card-title">Получатели:</h5>
@@ -33,6 +33,10 @@
                 нет получателей
             {% endif %}
         </p>
+    </div>
+    <div class="card-body p-3">
+        <h5 class="card-title">Автор рассылки:</h5>
+        <p class="card-text">{{ mailing.owner }}</p>
     </div>
     <div class="p-3">
         {% if user.is_superuser or perms.mailing.can_disable_mailing %}
