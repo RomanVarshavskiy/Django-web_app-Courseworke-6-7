@@ -62,9 +62,9 @@ class Mailing(models.Model):
     """
     class Status(models.TextChoices):
         """Статусы жизненного цикла рассылки."""
-        CREATED = "created", "Создана"
-        RUNNING = "running", "Запущена"
-        COMPLETED = "completed", "Завершена"
+        CREATED = "Создана"
+        RUNNING = "Запущена"
+        COMPLETED = "Завершена"
 
     status = models.CharField(
         verbose_name="Статус",
@@ -98,7 +98,7 @@ class Mailing(models.Model):
     recipients = models.ManyToManyField(
         "Recipient",
         verbose_name="Получатели",
-        help_text="Выбери получателей рассылки",
+        help_text="Выберите получателей рассылки",
         related_name="mailings",
         blank=True,
     )
@@ -118,7 +118,8 @@ class Mailing(models.Model):
         verbose_name_plural = "Рассылки"
         ordering = ["-first_send"]
         permissions = [
-            ("can_disable_mailings", "Может отключать рассылки"),
+            ("can_disable_mailing", "Может отключать рассылку"),
+            ("can_send_mailing", "Может отправлять рассылку"),
         ]
 
     def __str__(self):

@@ -6,7 +6,7 @@ from django.urls import reverse_lazy, reverse
 from django.views import View
 from django.views.generic import ListView, CreateView, DetailView, UpdateView, DeleteView
 
-from mailing.forms import RecipientForm, MailingForm, MailingDisableForm
+from mailing.forms import RecipientForm, MailingForm
 from mailing.models import Recipient, Mailing, OnDemandSend, Attempt
 
 from django.utils import timezone
@@ -43,8 +43,13 @@ class RecipientListView(LoginRequiredMixin, OwnerRequiredMixin, OwnerQuerysetMix
     context_object_name = 'recipients'
 
     def get_queryset(self):
-        return get_recipients_from_cache()
-
+        qs = get_recipients_from_cache()
+        user = self.request.user
+        # суперюзер и менеджер видят всех
+        if user.is_superuser or user.groups.filter(name="Manager").exists():
+            return qs
+        # остальные — только свои
+        return qs.filter(owner=user)
 
 class RecipientDetailView(LoginRequiredMixin, OwnerRequiredMixin, OwnerQuerysetMixin, DetailView):
     """Детальная страница получателя.
@@ -102,6 +107,7 @@ class MailingCreateView(LoginRequiredMixin, OwnerCreateMixin, CreateView):
     form_class = MailingForm
     template_name = 'mailing/mailing_form.html'
     success_url = reverse_lazy('mailing:mailings_list')
+    # success_url = reverse_lazy('mailing:mailing_detail')
 
 
 class MailingListView(LoginRequiredMixin, OwnerRequiredMixin, OwnerQuerysetMixin, ListView):
@@ -162,11 +168,26 @@ class MailingDeleteView(LoginRequiredMixin, PermissionRequiredMixin, OwnerRequir
     permission_required = 'mailing.delete_mailing'
 
 
+class MailingSendView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
+    """Действие «отправить рассылку»: переводим в статус RUNNING."""
+    model = Mailing
+    fields = []
+    permission_required = 'mailing.can_send_mailing'
+    success_url = reverse_lazy('mailing:mailings_list')
+
+    def post(self, request, *args, **kwargs):
+        mailing = self.get_object()
+        # Логика отправки рассылки
+        mailing.status = Mailing.Status.RUNNING
+        mailing.save(update_fields=["status"])
+        return redirect('mailing:mailings_list')
+
+
 class MailingDisableView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     """Действие «отключить рассылку»: переводим в статус COMPLETED."""
     model = Mailing
-    form_class = MailingDisableForm
-    permission_required = 'mailing.can_disable_mailings'
+    fields = []
+    permission_required = 'mailing.can_disable_mailing'
     success_url = reverse_lazy('mailing:mailings_list')
 
     def post(self, request, *args, **kwargs):
@@ -174,7 +195,6 @@ class MailingDisableView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView
         # Логика отключения (например, принудительно завершить)
         mailing.status = Mailing.Status.COMPLETED
         mailing.save(update_fields=["status"])
-        # return redirect(self.get_success_url())
         return redirect('mailing:mailings_list')
 
 

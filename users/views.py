@@ -90,3 +90,18 @@ class BlockUserView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
         user_to_block.save(update_fields=["is_active"])
         return redirect("users:users_list")
 
+
+class UnblockUserView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
+    """Для разблокировки пользователя (ставим is_active=True)."""
+    model = CustomUser
+    fields = []
+    permission_required = 'users.can_unblock_users'
+    success_url = reverse_lazy("users:users_list")
+
+    def post(self, request, *args, **kwargs):
+        user_to_unblock = self.get_object()
+
+        user_to_unblock.is_active = True
+        user_to_unblock.save(update_fields=["is_active"])
+        return redirect("users:users_list")
+

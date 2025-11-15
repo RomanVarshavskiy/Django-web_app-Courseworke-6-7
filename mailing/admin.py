@@ -7,14 +7,13 @@ from mailing.models import Recipient, Mailing, Attempt, OnDemandSend  # назв
 class RecipientAdmin(admin.ModelAdmin):
     list_display = (
         "id",
-        "email",
         "full_name",
+        "email",
         "comment",
     )
     list_filter = (
         "email",
         "full_name",
-        "comment",
     )
     search_fields = (
         "email",
@@ -26,13 +25,12 @@ class RecipientAdmin(admin.ModelAdmin):
 class MailingAdmin(admin.ModelAdmin):
     list_display = (
         "id",
+        "message",
         "status",
         "first_send",
-        "end_send",
-        "message",
     )
-    list_filter = ("status", "first_send", "message",)
-    search_fields = ("status", "first_send",)
+    list_filter = ("status", "message",)
+    search_fields = ("status",)
 
 
 @admin.register(Attempt)
@@ -42,11 +40,9 @@ class AttemptAdmin(admin.ModelAdmin):
         "attempted_at",
         "status",
         "server_response",
-        "mailing",
-        "recipient",
         "message",
     )
-    list_filter = ("status", "server_response",)
+    list_filter = ("status",)
     search_fields = ("status", "mailing", "recipient",)
 
 

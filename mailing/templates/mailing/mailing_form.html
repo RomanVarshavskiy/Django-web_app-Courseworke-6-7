@@ -31,7 +31,7 @@
       }
     </style>
 
-    <form method="post" autocomplete="on" class="registration-form needs-validation text-bg-warning p-3" novalidate>
+    <form method="post" autocomplete="on" class="registration-form needs-validation bg-primary-subtle p-3" novalidate>
         {% csrf_token %}
         <div id="registrationForm">
             <div class="position-relative js-regform-body" id="regform-body">
@@ -55,13 +55,13 @@
                     {% endif %}
                 </div>
 
-                <div class="mb-3 registration-form__item js-regform-item">
-                    <label class="form-label registration-form__label" for="{{ form.status.id_for_label }}">Статус</label>
-                    {{ form.status }}
-                    {% if form.status.errors %}
-                    <div class="text-danger small">{{ form.status.errors }}</div>
-                    {% endif %}
-                </div>
+<!--                <div class="mb-3 registration-form__item js-regform-item">-->
+<!--                    <label class="form-label registration-form__label" for="{{ form.status.id_for_label }}">Статус</label>-->
+<!--                    {{ form.status }}-->
+<!--                    {% if form.status.errors %}-->
+<!--                    <div class="text-danger small">{{ form.status.errors }}</div>-->
+<!--                    {% endif %}-->
+<!--                </div>-->
 
                 <div class="mb-3 registration-form__item js-regform-item">
                     <label class="form-label registration-form__label" for="{{ form.first_send.id_for_label }}">Дата и время первой отправки</label>

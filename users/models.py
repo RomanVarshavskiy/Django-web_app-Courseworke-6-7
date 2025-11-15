@@ -21,6 +21,7 @@ class CustomUser(AbstractUser):
         verbose_name_plural = "Пользователи"
         permissions = [
             ("can_block_users", "Может блокировать пользователей сервиса"),
+            ("can_unblock_users", "Может разблокировать пользователей сервиса"),
         ]
 
     def __str__(self):

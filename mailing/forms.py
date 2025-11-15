@@ -28,21 +28,12 @@ class MailingForm(forms.ModelForm):
 
     class Meta:
         model = Mailing
-        fields = ["message", "recipients", "status", "first_send", "end_send"]
+        fields = ["message", "recipients", "first_send", "end_send"]
         widgets = {
-            "status": forms.Select(),
             "first_send": forms.DateTimeInput(attrs={"type": "datetime-local"}),
             "end_send": forms.DateTimeInput(attrs={"type": "datetime-local"}),
         }
 
-class MailingDisableForm(forms.ModelForm):
-
-    class Meta:
-        model = Mailing
-        fields = ("status",)
-        widgets = {
-            "status": forms.Select(),
-        }
 
 class AttemptForm(forms.ModelForm):
 

@@ -10,6 +10,7 @@
         <table class="table table-striped align-middle">
             <thead>
             <tr>
+                <th scope="col">ID</th>
                 <th scope="col">Username</th>
                 <th scope="col" class="text-start">Email</th>
                 <th scope="col">Status</th>
@@ -20,20 +21,36 @@
             {% for user in users %}
             <tr>
                 <td>
+                    <a>{{ user.id }}</a>
+                </td>
+                <td>
                     <a>{{ user.username }}</a>
                 </td>
                 <td class="text-start">
                     <a href="mailto:{{ user.email }}" class="text-decoration-none text-black">{{ user.email }}</a>
                 </td>
-                <td>
-                    {% if user.is_active %}Активен{% else %}Заблокирован{% endif %}
-                </td>
+                {% if user.is_active %}
+                <td class="d-block p-2 text-bg-info bg-opacity-25" style="min-width: 130px;">Активен</td>
+                {% else %}
+                <td class="d-block p-2 text-bg-dark" style="min-width: 130px;">Заблокирован</td>
+                {% endif %}
                 <td class="text-end">
-                    {% if user.is_superuser or perms.users.can_block_users %}
+                    {% if user.is_superuser or perms.users.can_block_users or perms.users.can_unblock_users %}
+                    {% if user.is_active %}
                     <form method="post" action="{% url 'users:user_block' user.pk %}" style="display:inline;">
                         {% csrf_token %}
-                        <button type="submit" class="btn btn-sm btn-secondary">Блокировать пользователя</button>
+                        <button type="submit" class="btn btn-sm btn-secondary" style="min-width: 230px;">
+                            Блокировать пользователя
+                        </button>
                     </form>
+                    {% else %}
+                    <form method="post" action="{% url 'users:user_unblock' user.pk %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-success opacity-75" style="min-width: 230px;">
+                            Разблокировать пользователя
+                        </button>
+                    </form>
+                    {% endif %}
                     {% endif %}
                 </td>
             </tr>

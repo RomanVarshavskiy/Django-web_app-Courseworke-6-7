@@ -22,7 +22,7 @@ class MessageCreateView(LoginRequiredMixin, OwnerCreateMixin, CreateView):
     success_url = reverse_lazy('message:messages_list')
 
 
-class MessageListView(LoginRequiredMixin, OwnerRequiredMixin, OwnerQuerysetMixin, ListView):
+class MessageListView(LoginRequiredMixin, PermissionRequiredMixin, OwnerRequiredMixin, OwnerQuerysetMixin, ListView):
     """Список сообщений.
 
     Настройки:
@@ -32,9 +32,10 @@ class MessageListView(LoginRequiredMixin, OwnerRequiredMixin, OwnerQuerysetMixin
     model = Message
     template_name = 'message/messages_list.html'
     context_object_name = 'messages'
+    permission_required = 'message.view_message'
 
 
-class MessageDetailView(LoginRequiredMixin, OwnerRequiredMixin, OwnerQuerysetMixin, DetailView):
+class MessageDetailView(LoginRequiredMixin, PermissionRequiredMixin, OwnerRequiredMixin, OwnerQuerysetMixin, DetailView):
     """Детальная страница сообщения.
 
     Настройки:
@@ -44,6 +45,7 @@ class MessageDetailView(LoginRequiredMixin, OwnerRequiredMixin, OwnerQuerysetMix
     model = Message
     template_name = 'message/message_detail.html'
     context_object_name = 'message'
+    permission_required = 'message.view_message'
 
 
 class MessageUpdateView(LoginRequiredMixin, PermissionRequiredMixin, OwnerRequiredMixin, UpdateView):

@@ -4,15 +4,27 @@
 
 {% block content %}
 
-<div>
-    <h2>{{ recipient.full_name }}</h2>
-    <p>Ф. И. О.: {{ recipient.full_name }}</p>
-    <p>Email: {{ recipient.email }}</p>
-    <p>Комментарий: {{ recipient.comment }}</p>
-    {% if user.is_superuser or recipient.owner_id == user.id %}
-    <a href="{% url 'mailing:recipient_update' recipient.pk %}" class="btn btn-secondary">Редактировать</a>
-    <a href="{% url 'mailing:recipient_delete' recipient.pk %}" class="btn btn-danger">Удалить</a>
-    {% endif %}
-    <a href="{% url 'mailing:recipients_list' %}" class="btn btn-primary">Вернуться к списку</a>
+<div class="text-start">
+    <h3 class="p-3">{{ recipient.full_name }}</h3>
+    <div class="card-body p-3">
+        <h5 class="card-title">Ф. И. О.:</h5>
+        <p class="card-text">{{ recipient.full_name }}</p>
+    </div>
+    <div class="card-body p-3">
+        <h5 class="card-title">Email:</h5>
+        <p class="card-text">{{ recipient.email }}</p>
+    </div>
+    <div class="card-body p-3">
+        <h5 class="card-title">Комментарий:</h5>
+        <p class="card-text">{{ recipient.comment }}</p>
+    </div>
+    <div class="p-3">
+        {% if user.is_superuser or recipient.owner_id == user.id %}
+        <a href="{% url 'mailing:recipient_update' recipient.pk %}" class="btn btn-secondary">Редактировать</a>
+        <a href="{% url 'mailing:recipient_delete' recipient.pk %}" class="btn btn-danger">Удалить</a>
+        {% endif %}
+        <a href="{% url 'mailing:recipients_list' %}" class="btn btn-primary">Вернуться к списку</a>
+    </div>
 </div>
+
 {% endblock %}

@@ -26,7 +26,7 @@
         /* Отступы для основного контента */
         body.with-header-offset {
             padding-top: 56px;  /* высота header */
-            padding-bottom: 56px; /* = высота footer */
+            padding-bottom: 112px; /* = высота footer */
         }
         .content-wrap {
             margin-left: 280px; /* ширина сайдбара */
@@ -34,10 +34,14 @@
         }
 
         footer.site-footer {
-            margin-left: 280px; /* чтобы не наезжал на сайдбар */
+            position: fixed;
+            left: 280px;
+            right: 0;
+            bottom: 0;
+            height: 112px;         /* высота футера (под неё сделан padding-bottom) */
+            z-index: 1010;
             background: var(--bs-body-bg, #fff);
             background-color: #e9ecef; /* темный фон */
-<!--            color: #fff;               /* контрастный текст */-->
             border-top: 1px solid rgba(0,0,0,.1);
         }
     </style>
