@@ -168,22 +168,6 @@ class MailingDeleteView(LoginRequiredMixin, PermissionRequiredMixin, OwnerRequir
     permission_required = 'mailing.delete_mailing'
 
 
-class MailingSendView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
-    """Действие «отправить рассылку»: переводим в статус RUNNING."""
-    model = Mailing
-    fields = []
-    permission_required = 'mailing.can_send_mailing'
-    success_url = reverse_lazy('mailing:mailings_list')
-
-    def post(self, request, *args, **kwargs):
-        mailing = self.get_object()
-        # Логика отправки рассылки
-        mailing.status = Mailing.Status.RUNNING
-        mailing.end_send = timezone.now()
-        mailing.save(update_fields=["status", "end_send"])
-        return redirect('mailing:mailings_list')
-
-
 class MailingDisableView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     """Действие «отключить рассылку»: переводим в статус COMPLETED."""
     model = Mailing
@@ -198,6 +182,94 @@ class MailingDisableView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView
         mailing.end_send = timezone.now()
         mailing.save(update_fields=["status", "end_send"])
         return redirect('mailing:mailings_list')
+
+
+class MailingEnableView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
+    """Действие «включить рассылку»: переводим в статус CREATED."""
+    model = Mailing
+    fields = []
+    permission_required = 'mailing.can_enable_mailing'
+    success_url = reverse_lazy('mailing:mailings_list')
+
+    def post(self, request, *args, **kwargs):
+        mailing = self.get_object()
+        # Логика отправки рассылки
+        mailing.status = Mailing.Status.CREATED
+        mailing.save(update_fields=["status"])
+        return redirect('mailing:mailings_list')
+
+
+class MailingSendView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
+    """Ручной запуск рассылки из приложения + переводим в статус RUNNING."""
+    permission_required = 'mailing.can_send_mailing'
+
+    def post(self, request, pk):
+        mailing = get_object_or_404(Mailing, pk=pk)
+        # Проверка прав запуска рассылки (владелец или суперюзер)
+        if not (request.user.is_superuser or mailing.owner_id == request.user.id):
+            return HttpResponseForbidden("Недостаточно прав")
+        # Создаем запись запуска
+        ondemand = OnDemandSend.objects.create(
+            mailing=mailing,
+            initiated_by=f"from interface:{request.user.id}",
+            note="Запуск из интерфейса"
+        )
+        try:
+            ondemand.full_clean()
+            ondemand.mark_started()
+
+            # Переводим рассылку в статус RUNNING
+            mailing.status = Mailing.Status.RUNNING
+            mailing.end_send = timezone.now()
+            mailing.save(update_fields=["status", "end_send"])
+
+            # Простейшая синхронная отправка писем
+            message_obj = mailing.message
+            recipients = list(mailing.recipients.all())
+            success = True
+            error_text = ""
+
+            for r in recipients:
+                try:
+                    send_mail(
+                        subject=message_obj.subject
+                        if hasattr(message_obj, "subject")
+                        else (str(message_obj) or "Сообщение"),
+                        message=getattr(message_obj, "body", "") or str(message_obj),
+                        from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
+                        recipient_list=[r.email],
+                        fail_silently=False,
+                    )
+                    Attempt.objects.create(
+                        status=Attempt.Status.SUCCESS,
+                        server_response="OK",
+                        mailing=mailing,
+                        recipient=r,
+                        message=message_obj,
+                    )
+                except Exception as e:
+                    success = False
+                    Attempt.objects.create(
+                        status=Attempt.Status.UNSUCCESS,
+                        server_response=str(e),
+                        mailing=mailing,
+                        recipient=r,
+                        message=message_obj,
+                    )
+                    # продолжаем попытки другим получателям, но финальный статус будет FAILED
+                    error_text = error_text or str(e)
+
+            ondemand.mark_finished(success=success, error_text=error_text)
+            if success:
+                messages.success(request, "Рассылка отправлена.")
+            else:
+                messages.error(request, f"Отправка выполнена с ошибками: {error_text}")
+        except Exception as e:
+            ondemand.mark_finished(success=False, error_text=str(e))
+            messages.error(request, f"Не удалось запустить рассылку: {e}")
+
+        return redirect(reverse('mailing:mailing_detail', args=[pk]))
+
 
 
 def home(request):
@@ -275,63 +347,54 @@ def home(request):
         },
     )
 
-class MailingSendNowView(LoginRequiredMixin, View):
-    """Ручной запуск рассылки из UI."""
-    def post(self, request, pk):
-        mailing = get_object_or_404(Mailing, pk=pk)
-        # Проверка прав запуска рассылки
-        if not (request.user.is_superuser or mailing.owner_id == request.user.id):
-            return HttpResponseForbidden("Недостаточно прав")
-        # Создаем запись запуска
-        ondemand = OnDemandSend.objects.create(
-            mailing=mailing,
-            initiated_by=f"ui:{request.user.id}",
-            note="Запуск из интерфейса"
-        )
-        try:
-            ondemand.full_clean()
-            ondemand.mark_started()
-            # Простейшая синхронная отправка писем (можно заменить на Celery/очередь)
-            message_obj = mailing.message
-            recipients = list(mailing.recipients.all())
-            success = True
-            error_text = ""
 
-            for r in recipients:
-                try:
-                    send_mail(
-                        subject=message_obj.subject if hasattr(message_obj, "subject") else (str(message_obj) or "Сообщение"),
-                        message=getattr(message_obj, "body", "") or str(message_obj),
-                        from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
-                        recipient_list=[r.email],
-                        fail_silently=False,
-                    )
-                    Attempt.objects.create(
-                        status=Attempt.Status.SUCCESS,
-                        server_response="OK",
-                        mailing=mailing,
-                        recipient=r,
-                        message=message_obj,
-                    )
-                except Exception as e:
-                    success = False
-                    Attempt.objects.create(
-                        status=Attempt.Status.UNSUCCESS,
-                        server_response=str(e),
-                        mailing=mailing,
-                        recipient=r,
-                        message=message_obj,
-                    )
-                    # продолжаем попытки другим получателям, но финальный статус будет FAILED
-                    error_text = error_text or str(e)
+class AttemptListView(LoginRequiredMixin, ListView):
+    """Список попыток рассылок.
 
-            ondemand.mark_finished(success=success, error_text=error_text)
-            if success:
-                messages.success(request, "Рассылка отправлена.")
-            else:
-                messages.error(request, f"Отправка выполнена с ошибками: {error_text}")
-        except Exception as e:
-            ondemand.mark_finished(success=False, error_text=str(e))
-            messages.error(request, f"Не удалось запустить рассылку: {e}")
+    Настройки:
+    - template_name: шаблон списка;
+    - context_object_name: имя списка объектов в контексте.
+    """
+    model = Attempt
+    template_name = 'attempt/attempts_list.html'
+    context_object_name = 'attempts'
 
-        return redirect(reverse('mailing:mailing_detail', args=[pk]))
+    def get_queryset(self):
+        qs = Attempt.objects.select_related("mailing", "recipient", "message")
+        user = self.request.user
+
+        if user.is_superuser:
+            return qs
+
+        if user.groups.filter(name="Manager").exists():
+            return qs.none()
+
+        # обычные пользователи видят только свои попытки (по рассылкам, которыми владеют)
+        return qs.filter(mailing__owner=user)
+
+
+class AttemptDetailView(LoginRequiredMixin, DetailView):
+    """Детальная страница попыток рассылок.
+
+    Настройки:
+    - template_name: шаблон карточки рассылки;
+    - context_object_name: имя объекта в контексте.
+    """
+    model = Attempt
+    template_name = 'attempt/attempt_detail.html'
+    context_object_name = 'attempt'
+
+    def get_queryset(self):
+        qs = super().get_queryset().select_related("mailing", "recipient", "message")
+        user = self.request.user
+
+        if user.is_superuser:
+            return qs
+
+        if user.groups.filter(name="Manager").exists():
+            return qs.none()
+
+        # обычные пользователи видят только свои попытки (по рассылкам, которыми владеют)
+        return qs.filter(mailing__owner=user)
+
+

@@ -119,6 +119,7 @@ class Mailing(models.Model):
         ordering = ["-first_send"]
         permissions = [
             ("can_disable_mailing", "Может отключать рассылку"),
+            ("can_enable_mailing", "Может включать рассылку"),
             ("can_send_mailing", "Может отправлять рассылку"),
         ]
 
@@ -148,8 +149,8 @@ class Attempt(models.Model):
     """
     class Status(models.TextChoices):
         """Статусы результата попытки."""
-        SUCCESS = "success", "Успешно"
-        UNSUCCESS = "unsuccess", "Не успешно"
+        SUCCESS = "УСПЕШНО"
+        UNSUCCESS = "ПРОВАЛЬНО"
 
     attempted_at = models.DateTimeField(
         verbose_name="Дата и время попытки",

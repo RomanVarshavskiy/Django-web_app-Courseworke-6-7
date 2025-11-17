@@ -78,6 +78,16 @@
             </a>
         </li>
         <li>
+            {% if user.is_superuser or not perms.users.can_block_users %}
+            <a href="{% url 'mailing:attempts_list' %}" class="nav-link link-body-emphasis">
+                <svg class="bi pe-none me-2" width="16" height="16" aria-hidden="true">
+                    <use xlink:href="#paper-plane"></use>
+                </svg>
+                Попытки рассылок
+            </a>
+            {% endif %}
+        </li>
+        <li>
             {% if perms.users.can_block_users %}
             <a href="{% url 'users:users_list' %}" class="nav-link link-body-emphasis">
                 <svg class="bi pe-none me-2" width="16" height="16" aria-hidden="true">
@@ -85,6 +95,7 @@
                 </svg>
                 Пользователи сервиса
             </a>
+
             {% endif %}
         </li>
     </ul>

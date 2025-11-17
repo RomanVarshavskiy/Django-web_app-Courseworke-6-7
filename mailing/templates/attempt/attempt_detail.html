@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}Детали попытки рассылки{% endblock %}
+
+{% block content %}
+
+<div class="text-start">
+    <h3 class="p-3">{{ attempt.mailing }}</h3>
+    <div class="card-body p-3">
+        <h5 class="card-title">Рассылка:</h5>
+        <p class="card-text">{{ attempt.mailing }}</p>
+    </div>
+    <div class="card-body p-3">
+        <h5 class="card-title">Дата и время попытки:</h5>
+        <p class="card-text">{{ attempt.attempted_at|date:"d M Y H:i" }}</p>
+    </div>
+    <div class="card-body p-3">
+        <h5 class="card-title">Статус:</h5>
+        <p class="card-text">{{ attempt.status }}</p>
+    </div>
+    <div class="card-body p-3">
+        <h5 class="card-title">Ответ почтового сервера:</h5>
+        <p class="card-text">{{ attempt.server_response }}</p>
+    </div>
+    <div class="p-3">
+        <a href="{% url 'mailing:attempts_list' %}" class="btn btn-primary">Вернуться к списку</a>
+    </div>
+</div>
+{% endblock %}

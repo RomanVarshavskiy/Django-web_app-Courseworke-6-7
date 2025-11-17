@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Попытки рассылок{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+    <h1 class="mb-4">Попытки рассылок</h1>
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+            <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Рассылка</th>
+                <th scope="col">Статус</th>
+                <th scope="col">Ответ сервера</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for attempt in attempts %}
+            <tr>
+                <td>
+                    <a href="{% url 'mailing:attempt_detail' attempt.id %}">{{ attempt.id }}</a>
+                </td>
+                <td>
+                    <a href="{% url 'mailing:mailing_detail' attempt.mailing.id %}" class="d-block p-2" style="min-width: 450px;">{{ attempt.mailing }}</a>
+                </td>
+                <td>
+                    <a class="d-block p-2" style="min-width: 130px;">{{ attempt.status }}</a>
+                </td>
+                <td>
+                    <a>{{ attempt.server_response }}</a>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
