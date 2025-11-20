@@ -1,7 +1,9 @@
 from django.core.cache import cache
+from django.core.mail import send_mail
+from django.utils import timezone
 
-from mailing.models import Recipient
-from config.settings import CACHE_ENABLED
+from mailing.models import Recipient, Mailing, Attempt
+from config.settings import CACHE_ENABLED, DEFAULT_FROM_EMAIL
 
 
 def get_recipients_from_cache():
@@ -16,5 +18,55 @@ def get_recipients_from_cache():
     cache.set(key, recipients)
     return recipients
 
-# def get_category_products(category_id):
-#     return Product.objects.filter(category__id=category_id)
+
+def send_mailing(mailing: Mailing, source: str) -> tuple[bool, str]:
+    """
+    Выполняет отправку рассылки всем получателям.
+    Args:
+        mailing: Объект рассылки.
+        source: Источник запуска.
+
+    Returns:
+        tuple: (success: bool, error_text: str)
+    """
+
+    recipients = list(mailing.recipients.all())
+    success = True
+    error_text = ""
+
+    mailing.status = Mailing.Status.RUNNING
+    mailing.end_send = timezone.now()
+    mailing.save(update_fields=["status", "end_send"])
+
+    for r in recipients:
+        try:
+            send_mail(
+                subject=mailing.message.theme,
+                message=mailing.message.body,
+                from_email=DEFAULT_FROM_EMAIL,
+                recipient_list=[r.email],
+                fail_silently=False
+            )
+            Attempt.objects.create(
+                status=Attempt.Status.SUCCESS,
+                attempted_at=timezone.now(),
+                server_response="OK",
+                mailing=mailing,
+                recipient=r,
+                message=mailing.message,
+                source=Attempt.Source.CONSOLE,
+            )
+        except Exception as e:
+            success = False
+            Attempt.objects.create(
+                status=Attempt.Status.UNSUCCESS,
+                attempted_at=timezone.now(),
+                server_response=str(e),
+                mailing=mailing,
+                recipient=r,
+                message=mailing.message,
+                source=Attempt.Source.CONSOLE,
+            )
+            error_text = error_text or str(e)
+
+    return success, error_text

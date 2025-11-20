@@ -31,7 +31,7 @@ class MessageListView(LoginRequiredMixin, PermissionRequiredMixin, OwnerRequired
     """
     model = Message
     template_name = 'message/messages_list.html'
-    context_object_name = 'messages'
+    context_object_name = 'object_list'
     permission_required = 'message.view_message'
 
 

@@ -12,6 +12,7 @@
             <tr>
                 <th scope="col">ID</th>
                 <th scope="col">Рассылка</th>
+                <th scope="col">Источник запуска</th>
                 <th scope="col">Статус</th>
                 <th scope="col">Ответ сервера</th>
             </tr>
@@ -23,10 +24,13 @@
                     <a href="{% url 'mailing:attempt_detail' attempt.id %}">{{ attempt.id }}</a>
                 </td>
                 <td>
-                    <a href="{% url 'mailing:mailing_detail' attempt.mailing.id %}" class="d-block p-2" style="min-width: 450px;">{{ attempt.mailing }}</a>
+                    <a href="{% url 'mailing:mailing_detail' attempt.mailing.id %}" class="d-block p-2" style="min-width: 350px;">{{ attempt.mailing }}</a>
+                </td>
+                 <td>
+                    <span class="d-block p-2" style="min-width: 180px;">{{ attempt.source }}</span>
                 </td>
                 <td>
-                    <a class="d-block p-2" style="min-width: 130px;">{{ attempt.status }}</a>
+                    <span class="d-block p-2" style="min-width: 150px;">{{ attempt.status }}</span>
                 </td>
                 <td>
                     <a>{{ attempt.server_response }}</a>

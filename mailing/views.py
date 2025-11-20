@@ -1,5 +1,4 @@
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
-from django.core.mail import send_mail
 from django.http import HttpResponseForbidden
 from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse_lazy, reverse
@@ -7,13 +6,13 @@ from django.views import View
 from django.views.generic import ListView, CreateView, DetailView, UpdateView, DeleteView
 
 from mailing.forms import RecipientForm, MailingForm
-from mailing.models import Recipient, Mailing, OnDemandSend, Attempt
+from mailing.models import Recipient, Mailing, Attempt
 
 from django.utils import timezone
 from django.conf import settings
 from django.contrib import messages
 
-from mailing.services import get_recipients_from_cache
+from mailing.services import get_recipients_from_cache, send_mailing
 from mixins import OwnerRequiredMixin, OwnerQuerysetMixin, OwnerCreateMixin
 
 
@@ -177,10 +176,11 @@ class MailingDisableView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView
 
     def post(self, request, *args, **kwargs):
         mailing = self.get_object()
-        # Логика отключения (например, принудительно завершить)
+
         mailing.status = Mailing.Status.COMPLETED
         mailing.end_send = timezone.now()
         mailing.save(update_fields=["status", "end_send"])
+
         return redirect('mailing:mailings_list')
 
 
@@ -193,9 +193,10 @@ class MailingEnableView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView)
 
     def post(self, request, *args, **kwargs):
         mailing = self.get_object()
-        # Логика отправки рассылки
+
         mailing.status = Mailing.Status.CREATED
         mailing.save(update_fields=["status"])
+
         return redirect('mailing:mailings_list')
 
 
@@ -205,70 +206,70 @@ class MailingSendView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
 
     def post(self, request, pk):
         mailing = get_object_or_404(Mailing, pk=pk)
-        # Проверка прав запуска рассылки (владелец или суперюзер)
         if not (request.user.is_superuser or mailing.owner_id == request.user.id):
             return HttpResponseForbidden("Недостаточно прав")
-        # Создаем запись запуска
-        ondemand = OnDemandSend.objects.create(
-            mailing=mailing,
-            initiated_by=f"from interface:{request.user.id}",
-            note="Запуск из интерфейса"
-        )
+
         try:
-            ondemand.full_clean()
-            ondemand.mark_started()
+            success_flag, error_text = send_mailing(mailing, Attempt.Source.WEB)
 
-            # Переводим рассылку в статус RUNNING
-            mailing.status = Mailing.Status.RUNNING
-            mailing.end_send = timezone.now()
-            mailing.save(update_fields=["status", "end_send"])
-
-            # Простейшая синхронная отправка писем
-            message_obj = mailing.message
-            recipients = list(mailing.recipients.all())
-            success = True
-            error_text = ""
-
-            for r in recipients:
-                try:
-                    send_mail(
-                        subject=message_obj.subject
-                        if hasattr(message_obj, "subject")
-                        else (str(message_obj) or "Сообщение"),
-                        message=getattr(message_obj, "body", "") or str(message_obj),
-                        from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
-                        recipient_list=[r.email],
-                        fail_silently=False,
-                    )
-                    Attempt.objects.create(
-                        status=Attempt.Status.SUCCESS,
-                        server_response="OK",
-                        mailing=mailing,
-                        recipient=r,
-                        message=message_obj,
-                    )
-                except Exception as e:
-                    success = False
-                    Attempt.objects.create(
-                        status=Attempt.Status.UNSUCCESS,
-                        server_response=str(e),
-                        mailing=mailing,
-                        recipient=r,
-                        message=message_obj,
-                    )
-                    # продолжаем попытки другим получателям, но финальный статус будет FAILED
-                    error_text = error_text or str(e)
-
-            ondemand.mark_finished(success=success, error_text=error_text)
-            if success:
+            if success_flag:
                 messages.success(request, "Рассылка отправлена.")
             else:
                 messages.error(request, f"Отправка выполнена с ошибками: {error_text}")
         except Exception as e:
-            ondemand.mark_finished(success=False, error_text=str(e))
             messages.error(request, f"Не удалось запустить рассылку: {e}")
 
-        return redirect(reverse('mailing:mailing_detail', args=[pk]))
+        return redirect(reverse('mailing:mailings_list'))
+
+
+class AttemptListView(LoginRequiredMixin, ListView):
+    """Список попыток рассылок.
+
+    Настройки:
+    - template_name: шаблон списка;
+    - context_object_name: имя списка объектов в контексте.
+    """
+    model = Attempt
+    template_name = 'attempt/attempts_list.html'
+    context_object_name = 'attempts'
+
+    def get_queryset(self):
+        qs = Attempt.objects.select_related("mailing", "recipient", "message")
+        user = self.request.user
+
+        if user.is_superuser:
+            return qs
+
+        if user.groups.filter(name="Manager").exists():
+            return qs.none()
+
+        # обычные пользователи видят только свои попытки (по рассылкам, которыми владеют)
+        return qs.filter(mailing__owner=user)
+
+
+class AttemptDetailView(LoginRequiredMixin, DetailView):
+    """Детальная страница попыток рассылок.
+
+    Настройки:
+    - template_name: шаблон карточки рассылки;
+    - context_object_name: имя объекта в контексте.
+    """
+    model = Attempt
+    template_name = 'attempt/attempt_detail.html'
+    context_object_name = 'attempt'
+
+    def get_queryset(self):
+        qs = super().get_queryset().select_related("mailing", "recipient", "message")
+        user = self.request.user
+
+        if user.is_superuser:
+            return qs
+
+        if user.groups.filter(name="Manager").exists():
+            return qs.none()
+
+        # обычные пользователи видят только свои попытки (по рассылкам, которыми владеют)
+        return qs.filter(mailing__owner=user)
 
 
 
@@ -346,55 +347,4 @@ def home(request):
             "is_admin_or_manager": is_admin_or_manager,
         },
     )
-
-
-class AttemptListView(LoginRequiredMixin, ListView):
-    """Список попыток рассылок.
-
-    Настройки:
-    - template_name: шаблон списка;
-    - context_object_name: имя списка объектов в контексте.
-    """
-    model = Attempt
-    template_name = 'attempt/attempts_list.html'
-    context_object_name = 'attempts'
-
-    def get_queryset(self):
-        qs = Attempt.objects.select_related("mailing", "recipient", "message")
-        user = self.request.user
-
-        if user.is_superuser:
-            return qs
-
-        if user.groups.filter(name="Manager").exists():
-            return qs.none()
-
-        # обычные пользователи видят только свои попытки (по рассылкам, которыми владеют)
-        return qs.filter(mailing__owner=user)
-
-
-class AttemptDetailView(LoginRequiredMixin, DetailView):
-    """Детальная страница попыток рассылок.
-
-    Настройки:
-    - template_name: шаблон карточки рассылки;
-    - context_object_name: имя объекта в контексте.
-    """
-    model = Attempt
-    template_name = 'attempt/attempt_detail.html'
-    context_object_name = 'attempt'
-
-    def get_queryset(self):
-        qs = super().get_queryset().select_related("mailing", "recipient", "message")
-        user = self.request.user
-
-        if user.is_superuser:
-            return qs
-
-        if user.groups.filter(name="Manager").exists():
-            return qs.none()
-
-        # обычные пользователи видят только свои попытки (по рассылкам, которыми владеют)
-        return qs.filter(mailing__owner=user)
-
 

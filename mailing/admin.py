@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from mailing.models import Recipient, Mailing, Attempt, OnDemandSend  # название модели
+from mailing.models import Recipient, Mailing, Attempt  # название модели
 
 
 @admin.register(Recipient)
