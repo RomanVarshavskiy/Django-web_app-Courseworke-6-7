@@ -5,85 +5,88 @@
 {% block content %}
 
 <style>
-  /* Фон на всю ширину + вертикальные отступы ~2 строки */
-  .hero-section {
-    background-color: #f3f6ff; /* поменяйте цвет при необходимости */
-    padding-block: 2lh;        /* по ~2 строки сверху и снизу */
-  }
-  /* Фолбэк для браузеров без поддержки lh */
-  @supports not (padding-block: 1lh) {
+    /* Фон на всю ширину + вертикальные отступы ~2 строки */
     .hero-section {
-      padding-top: 2em;
-      padding-bottom: 2em;
+      background-color: #f3f6ff; /* поменяйте цвет при необходимости */
+      padding-block: 2lh;        /* по ~2 строки сверху и снизу */
     }
-  }
+    /* Фолбэк для браузеров без поддержки lh */
+    @supports not (padding-block: 1lh) {
+      .hero-section {
+        padding-top: 2em;
+        padding-bottom: 2em;
+      }
+    }
 </style>
 
 <section class="hero-section text-center">
-  <div class="container">
-    <div class="row">
-      <div class="col-lg-7 col-md-9 mx-auto">
-        <h1 class="fw-light">SendMsg — управление рассылками для ваших клиентов</h1>
-        <p class="lead text-body-secondary">
-          Создавайте, просматривайте, редактируйте и удаляйте рассылки. Запускайте отправку сообщений по требованию — быстро и удобно.
-        </p>
-        <div class="d-flex justify-content-center gap-2 mt-3">
-          <a href="{% url 'mailing:mailing_create' %}" class="btn btn-primary btn-lg">Создать рассылку</a>
-          <a href="{% url 'mailing:mailings_list' %}" class="btn btn-outline-secondary btn-lg">Все рассылки</a>
-          <a href="{% url 'mailing:recipients_list' %}" class="btn btn-outline-secondary btn-lg">Получатели</a>
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-7 col-md-9 mx-auto">
+                <h1 class="fw-light">SendMsg — управление рассылками для ваших клиентов</h1>
+                <p class="lead text-body-secondary">
+                    Создавайте, просматривайте, редактируйте и удаляйте рассылки. Запускайте отправку сообщений по
+                    требованию — быстро и удобно.
+                </p>
+                <div class="d-flex justify-content-center gap-2 mt-3">
+                    <a href="{% url 'mailing:mailing_create' %}" class="btn btn-primary btn-lg">Создать рассылку</a>
+                    <a href="{% url 'mailing:mailings_list' %}" class="btn btn-outline-secondary btn-lg">Все
+                        рассылки</a>
+                    <a href="{% url 'mailing:recipients_list' %}"
+                       class="btn btn-outline-secondary btn-lg">Получатели</a>
+                </div>
+            </div>
         </div>
-      </div>
     </div>
-  </div>
 </section>
 <div class="container my-4">
-  <div class="row g-3">
-    <div class="col-12 col-md-4">
-      <div class="card text-bg-light h-100">
-        <div class="card-body">
-          <h5 class="card-title">Всего рассылок</h5>
-            {% if is_admin_or_manager %}
-                <p class="display-6 mb-0">{{ total_mailings }}</p>
-            {% else %}
-                <p class="display-6 mb-0">{{ user_mailings_count }}</p>
-            {% endif %}
+    <div class="row g-3">
+        <div class="col-12 col-md-4">
+            <div class="card text-bg-light h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Всего рассылок</h5>
+                    {% if is_admin_or_manager %}
+                    <p class="display-6 mb-0">{{ total_mailings }}</p>
+                    {% else %}
+                    <p class="display-6 mb-0">{{ user_mailings_count }}</p>
+                    {% endif %}
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
-    <div class="col-12 col-md-4">
-      <div class="card text-bg-light h-100">
-        <div class="card-body">
-          <h5 class="card-title">Активных («Запущена»)</h5>
-            {% if is_admin_or_manager %}
-                <p class="display-6 mb-0">{{ active_mailings }}</p>
-            {% else %}
-                <p class="display-6 mb-0">{{ user_active_mailings }}</p>
-            {% endif %}
+        <div class="col-12 col-md-4">
+            <div class="card text-bg-light h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Активных («Запущена»)</h5>
+                    {% if is_admin_or_manager %}
+                    <p class="display-6 mb-0">{{ active_mailings }}</p>
+                    {% else %}
+                    <p class="display-6 mb-0">{{ user_active_mailings }}</p>
+                    {% endif %}
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
-    <div class="col-12 col-md-4">
-      <div class="card text-bg-light h-100">
-        <div class="card-body">
-          <h5 class="card-title">Уникальных получателей</h5>
-            {% if is_admin_or_manager %}
-                <p class="display-6 mb-0">{{ unique_recipients }}</p>
-            {% else %}
-                <p class="display-6 mb-0">{{ user_unique_recipients }}</p>
-            {% endif %}
+        <div class="col-12 col-md-4">
+            <div class="card text-bg-light h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Уникальных получателей</h5>
+                    {% if is_admin_or_manager %}
+                    <p class="display-6 mb-0">{{ unique_recipients }}</p>
+                    {% else %}
+                    <p class="display-6 mb-0">{{ user_unique_recipients }}</p>
+                    {% endif %}
+                </div>
+            </div>
         </div>
-      </div>
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Моя статистика</h5>
+                <ul>
+                    <li>Успешных попыток: {{ user_success_attempts }}</li>
+                    <li>Неуспешных попыток: {{ user_failed_attempts }}</li>
+                    <li>Отправленных сообщений: {{ user_total_sent_messages }}</li>
+                </ul>
+            </div>
+        </div>
     </div>
-    <div class="card">
-      <div class="card-body">
-        <h5 class="card-title">Моя статистика</h5>
-        <ul>
-          <li>Успешных попыток: {{ user_success_attempts }}</li>
-          <li>Неуспешных попыток: {{ user_failed_attempts }}</li>
-          <li>Отправленных сообщений: {{ user_total_sent_messages }}</li>
-        </ul>
-      </div>
-    </div>
-  </div>
 </div>
 {% endblock %}

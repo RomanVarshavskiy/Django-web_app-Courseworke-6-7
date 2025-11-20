@@ -1,8 +1,4 @@
-
-from django.core.exceptions import ValidationError
 from django.db import models
-from django.utils import timezone
-from django.core.mail import send_mail
 
 from users.models import CustomUser
 
@@ -19,6 +15,7 @@ class Message(models.Model):
 
     Строковое представление: тема сообщения.
     """
+
     theme = models.CharField(max_length=255, verbose_name="Тема письма", help_text="Добавьте заголовок письма")
     body = models.TextField(verbose_name="Тело письма", help_text="Добавьте текст письма", null=True, blank=True)
 
@@ -33,19 +30,16 @@ class Message(models.Model):
 
     class Meta:
         """Отображение в админке."""
+
         verbose_name = "Сообщение"
         verbose_name_plural = "Сообщения"
 
-    def __str__(self):
+    def __str__(self) -> str:
         """Возвращает тему сообщения."""
         return self.theme
 
 
-
 class SendMessageDemand(models.Model):
     """Отправка сообщений по требованию"""
+
     pass
-
-
-
-

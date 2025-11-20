@@ -24,9 +24,10 @@
                     <a href="{% url 'mailing:attempt_detail' attempt.id %}">{{ attempt.id }}</a>
                 </td>
                 <td>
-                    <a href="{% url 'mailing:mailing_detail' attempt.mailing.id %}" class="d-block p-2" style="min-width: 350px;">{{ attempt.mailing }}</a>
+                    <a href="{% url 'mailing:mailing_detail' attempt.mailing.id %}" class="d-block p-2"
+                       style="min-width: 350px;">{{ attempt.mailing }}</a>
                 </td>
-                 <td>
+                <td>
                     <span class="d-block p-2" style="min-width: 180px;">{{ attempt.source }}</span>
                 </td>
                 <td>

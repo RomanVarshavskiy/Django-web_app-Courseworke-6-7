@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from mailing.models import Recipient, Mailing, Attempt  # название модели
+from mailing.models import Attempt, Mailing, Recipient  # название модели
 
 
 @admin.register(Recipient)
@@ -29,7 +29,10 @@ class MailingAdmin(admin.ModelAdmin):
         "status",
         "first_send",
     )
-    list_filter = ("status", "message",)
+    list_filter = (
+        "status",
+        "message",
+    )
     search_fields = ("status",)
 
 
@@ -43,6 +46,8 @@ class AttemptAdmin(admin.ModelAdmin):
         "message",
     )
     list_filter = ("status",)
-    search_fields = ("status", "mailing", "recipient",)
-
-
+    search_fields = (
+        "status",
+        "mailing",
+        "recipient",
+    )

@@ -4,6 +4,7 @@ from django.views.generic import ListView
 
 class OwnerRequiredMixin:
     """Позволяет доступ к объекту только его владельцу/суперюзеру (или менеджеру)."""
+
     def dispatch(self, request, *args, **kwargs):
         # Для списочных представлений объекта нет — пропускаем проверку по объекту
         if isinstance(self, ListView):
@@ -22,6 +23,7 @@ class OwnerRequiredMixin:
     def handle_no_permission(self):
         # Возвращаем 403 вместо редиректа при недостатке прав на объект
         return HttpResponseForbidden("Недостаточно прав")
+
 
 class OwnerQuerysetMixin:
     """
@@ -45,5 +47,3 @@ class OwnerCreateMixin:
         """Автопривязка владельца к текущему пользователю."""
         form.instance.owner = self.request.user
         return super().form_valid(form)
-
-

@@ -1,8 +1,7 @@
 from django.urls import path
 
 from message.apps import MessageConfig
-from message.views import MessageListView, MessageDetailView, MessageUpdateView, \
-    MessageDeleteView, MessageCreateView
+from message.views import MessageCreateView, MessageDeleteView, MessageDetailView, MessageListView, MessageUpdateView
 
 app_name = MessageConfig.name
 

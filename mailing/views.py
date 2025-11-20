@@ -1,19 +1,19 @@
+import logging
+
+from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.http import HttpResponseForbidden
-from django.shortcuts import render, get_object_or_404, redirect
-from django.urls import reverse_lazy, reverse
-from django.views import View
-from django.views.generic import ListView, CreateView, DetailView, UpdateView, DeleteView
-
-from mailing.forms import RecipientForm, MailingForm
-from mailing.models import Recipient, Mailing, Attempt
-
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
-from django.conf import settings
-from django.contrib import messages
+from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
+from mailing.forms import MailingForm, RecipientForm
+from mailing.models import Attempt, Mailing, Recipient
 from mailing.services import get_recipients_from_cache, send_mailing
-from mixins import OwnerRequiredMixin, OwnerQuerysetMixin, OwnerCreateMixin
+from mixins import OwnerCreateMixin, OwnerQuerysetMixin, OwnerRequiredMixin
+
+logger = logging.getLogger(__name__)
 
 
 class RecipientCreateView(LoginRequiredMixin, OwnerCreateMixin, CreateView):
@@ -24,10 +24,11 @@ class RecipientCreateView(LoginRequiredMixin, OwnerCreateMixin, CreateView):
     - template_name: шаблон формы;
     - success_url: перенаправление после успешного создания.
     """
+
     model = Recipient
     form_class = RecipientForm
-    template_name = 'recipient/recipient_form.html'
-    success_url = reverse_lazy('mailing:recipients_list')
+    template_name = "recipient/recipient_form.html"
+    success_url = reverse_lazy("mailing:recipients_list")
 
 
 class RecipientListView(LoginRequiredMixin, OwnerRequiredMixin, OwnerQuerysetMixin, ListView):
@@ -37,9 +38,10 @@ class RecipientListView(LoginRequiredMixin, OwnerRequiredMixin, OwnerQuerysetMix
     - template_name: шаблон списка;
     - context_object_name: имя списка объектов в контексте.
     """
+
     model = Recipient
-    template_name = 'recipient/recipients_list.html'
-    context_object_name = 'recipients'
+    template_name = "recipient/recipients_list.html"
+    context_object_name = "recipients"
 
     def get_queryset(self):
         qs = get_recipients_from_cache()
@@ -50,6 +52,7 @@ class RecipientListView(LoginRequiredMixin, OwnerRequiredMixin, OwnerQuerysetMix
         # остальные — только свои
         return qs.filter(owner=user)
 
+
 class RecipientDetailView(LoginRequiredMixin, OwnerRequiredMixin, OwnerQuerysetMixin, DetailView):
     """Детальная страница получателя.
 
@@ -57,9 +60,10 @@ class RecipientDetailView(LoginRequiredMixin, OwnerRequiredMixin, OwnerQuerysetM
     - template_name: шаблон карточки получателя;
     - context_object_name: имя объекта в контексте.
     """
+
     model = Recipient
-    template_name = 'recipient/recipient_detail.html'
-    context_object_name = 'recipient'
+    template_name = "recipient/recipient_detail.html"
+    context_object_name = "recipient"
 
 
 class RecipientUpdateView(LoginRequiredMixin, PermissionRequiredMixin, OwnerRequiredMixin, UpdateView):
@@ -70,15 +74,16 @@ class RecipientUpdateView(LoginRequiredMixin, PermissionRequiredMixin, OwnerRequ
     - template_name: шаблон формы;
     - success_url: перенаправление после успешного сохранения (см. get_success_url()).
     """
+
     model = Recipient
     form_class = RecipientForm
-    template_name = 'recipient/recipient_form.html'
-    success_url = reverse_lazy('mailing:recipients_list')
-    permission_required = 'mailing.change_recipient'
+    template_name = "recipient/recipient_form.html"
+    success_url = reverse_lazy("mailing:recipients_list")
+    permission_required = "mailing.change_recipient"
 
     def get_success_url(self):
         """Возвращает URL детальной страницы после успешного сохранения объекта."""
-        return reverse_lazy('mailing:recipient_detail', args=[self.kwargs.get('pk')])
+        return reverse_lazy("mailing:recipient_detail", args=[self.kwargs.get("pk")])
 
 
 class RecipientDeleteView(LoginRequiredMixin, PermissionRequiredMixin, OwnerRequiredMixin, DeleteView):
@@ -88,10 +93,11 @@ class RecipientDeleteView(LoginRequiredMixin, PermissionRequiredMixin, OwnerRequ
     - template_name: шаблон подтверждения удаления;
     - success_url: перенаправление к списку после удаления.
     """
+
     model = Recipient
-    template_name = 'recipient/recipient_confirm_delete.html'
-    success_url = reverse_lazy('mailing:recipients_list')
-    permission_required = 'mailing.delete_recipient'
+    template_name = "recipient/recipient_confirm_delete.html"
+    success_url = reverse_lazy("mailing:recipients_list")
+    permission_required = "mailing.delete_recipient"
 
 
 class MailingCreateView(LoginRequiredMixin, OwnerCreateMixin, CreateView):
@@ -102,10 +108,11 @@ class MailingCreateView(LoginRequiredMixin, OwnerCreateMixin, CreateView):
     - template_name: шаблон формы;
     - success_url: перенаправление после успешного создания.
     """
+
     model = Mailing
     form_class = MailingForm
-    template_name = 'mailing/mailing_form.html'
-    success_url = reverse_lazy('mailing:mailings_list')
+    template_name = "mailing/mailing_form.html"
+    success_url = reverse_lazy("mailing:mailings_list")
     # success_url = reverse_lazy('mailing:mailing_detail')
 
 
@@ -116,9 +123,10 @@ class MailingListView(LoginRequiredMixin, OwnerRequiredMixin, OwnerQuerysetMixin
     - template_name: шаблон списка;
     - context_object_name: имя списка объектов в контексте.
     """
+
     model = Mailing
-    template_name = 'mailing/mailings_list.html'
-    context_object_name = 'mailings'
+    template_name = "mailing/mailings_list.html"
+    context_object_name = "mailings"
     # permission_required = 'mailing.view_mailing'
 
 
@@ -129,9 +137,10 @@ class MailingDetailView(LoginRequiredMixin, OwnerRequiredMixin, OwnerQuerysetMix
     - template_name: шаблон карточки рассылки;
     - context_object_name: имя объекта в контексте.
     """
+
     model = Mailing
-    template_name = 'mailing/mailing_detail.html'
-    context_object_name = 'mailing'
+    template_name = "mailing/mailing_detail.html"
+    context_object_name = "mailing"
 
 
 class MailingUpdateView(LoginRequiredMixin, PermissionRequiredMixin, OwnerRequiredMixin, UpdateView):
@@ -142,16 +151,16 @@ class MailingUpdateView(LoginRequiredMixin, PermissionRequiredMixin, OwnerRequir
     - template_name: шаблон формы;
     - success_url: перенаправление после успешного сохранения.
     """
+
     model = Mailing
     form_class = MailingForm
-    template_name = 'mailing/mailing_form.html'
-    success_url = reverse_lazy('mailing:mailings_list')
-    permission_required = 'mailing.change_mailing'
-
+    template_name = "mailing/mailing_form.html"
+    success_url = reverse_lazy("mailing:mailings_list")
+    permission_required = "mailing.change_mailing"
 
     def get_success_url(self):
         """Возвращает URL детальной страницы после успешного сохранения объекта."""
-        return reverse_lazy('mailing:mailing_detail', args=[self.kwargs.get('pk')])
+        return reverse_lazy("mailing:mailing_detail", args=[self.kwargs.get("pk")])
 
 
 class MailingDeleteView(LoginRequiredMixin, PermissionRequiredMixin, OwnerRequiredMixin, DeleteView):
@@ -161,18 +170,20 @@ class MailingDeleteView(LoginRequiredMixin, PermissionRequiredMixin, OwnerRequir
     - template_name: шаблон подтверждения удаления;
     - success_url: перенаправление к списку после удаления.
     """
+
     model = Mailing
-    template_name = 'mailing/mailing_confirm_delete.html'
-    success_url = reverse_lazy('mailing:mailings_list')
-    permission_required = 'mailing.delete_mailing'
+    template_name = "mailing/mailing_confirm_delete.html"
+    success_url = reverse_lazy("mailing:mailings_list")
+    permission_required = "mailing.delete_mailing"
 
 
 class MailingDisableView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     """Действие «отключить рассылку»: переводим в статус COMPLETED."""
+
     model = Mailing
     fields = []
-    permission_required = 'mailing.can_disable_mailing'
-    success_url = reverse_lazy('mailing:mailings_list')
+    permission_required = "mailing.can_disable_mailing"
+    success_url = reverse_lazy("mailing:mailings_list")
 
     def post(self, request, *args, **kwargs):
         mailing = self.get_object()
@@ -181,15 +192,16 @@ class MailingDisableView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView
         mailing.end_send = timezone.now()
         mailing.save(update_fields=["status", "end_send"])
 
-        return redirect('mailing:mailings_list')
+        return redirect("mailing:mailings_list")
 
 
 class MailingEnableView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     """Действие «включить рассылку»: переводим в статус CREATED."""
+
     model = Mailing
     fields = []
-    permission_required = 'mailing.can_enable_mailing'
-    success_url = reverse_lazy('mailing:mailings_list')
+    permission_required = "mailing.can_enable_mailing"
+    success_url = reverse_lazy("mailing:mailings_list")
 
     def post(self, request, *args, **kwargs):
         mailing = self.get_object()
@@ -197,17 +209,21 @@ class MailingEnableView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView)
         mailing.status = Mailing.Status.CREATED
         mailing.save(update_fields=["status"])
 
-        return redirect('mailing:mailings_list')
+        return redirect("mailing:mailings_list")
 
 
 class MailingSendView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     """Ручной запуск рассылки из приложения + переводим в статус RUNNING."""
-    permission_required = 'mailing.can_send_mailing'
+
+    permission_required = "mailing.can_send_mailing"
 
     def post(self, request, pk):
         mailing = get_object_or_404(Mailing, pk=pk)
         if not (request.user.is_superuser or mailing.owner_id == request.user.id):
+            logger.warning(f"Пользователь {request.user} попытался запустить чужую рассылку {pk}")
             return HttpResponseForbidden("Недостаточно прав")
+
+        logger.info(f"Пользователь {request.user} инициировал ручную отправку рассылки {pk}")
 
         try:
             success_flag, error_text = send_mailing(mailing, Attempt.Source.WEB)
@@ -217,9 +233,10 @@ class MailingSendView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
             else:
                 messages.error(request, f"Отправка выполнена с ошибками: {error_text}")
         except Exception as e:
+            logger.exception(f"Критическая ошибка при запуске рассылки {pk} пользователем {request.user}")
             messages.error(request, f"Не удалось запустить рассылку: {e}")
 
-        return redirect(reverse('mailing:mailings_list'))
+        return redirect(reverse("mailing:mailings_list"))
 
 
 class AttemptListView(LoginRequiredMixin, ListView):
@@ -229,9 +246,10 @@ class AttemptListView(LoginRequiredMixin, ListView):
     - template_name: шаблон списка;
     - context_object_name: имя списка объектов в контексте.
     """
+
     model = Attempt
-    template_name = 'attempt/attempts_list.html'
-    context_object_name = 'attempts'
+    template_name = "attempt/attempts_list.html"
+    context_object_name = "attempts"
 
     def get_queryset(self):
         qs = Attempt.objects.select_related("mailing", "recipient", "message")
@@ -254,9 +272,10 @@ class AttemptDetailView(LoginRequiredMixin, DetailView):
     - template_name: шаблон карточки рассылки;
     - context_object_name: имя объекта в контексте.
     """
+
     model = Attempt
-    template_name = 'attempt/attempt_detail.html'
-    context_object_name = 'attempt'
+    template_name = "attempt/attempt_detail.html"
+    context_object_name = "attempt"
 
     def get_queryset(self):
         qs = super().get_queryset().select_related("mailing", "recipient", "message")
@@ -270,7 +289,6 @@ class AttemptDetailView(LoginRequiredMixin, DetailView):
 
         # обычные пользователи видят только свои попытки (по рассылкам, которыми владеют)
         return qs.filter(mailing__owner=user)
-
 
 
 def home(request):
@@ -296,19 +314,14 @@ def home(request):
     is_admin_or_manager = False
     if request.user.is_authenticated:
         # суперюзер и менеджер видят всех
-        is_admin_or_manager = (
-                request.user.is_superuser
-                or request.user.groups.filter(name="Manager").exists()
-        )
+        is_admin_or_manager = request.user.is_superuser or request.user.groups.filter(name="Manager").exists()
 
         # Все рассылки пользователя
         user_mailings = Mailing.objects.filter(owner=request.user)
         user_mailings_count = user_mailings.count()
 
         # Активные рассылки пользователя
-        user_active_mailings = user_mailings.filter(
-            status=Mailing.Status.RUNNING
-        ).count()
+        user_active_mailings = user_mailings.filter(status=Mailing.Status.RUNNING).count()
 
         # Уникальные получатели в его активных рассылках
         user_unique_recipients = (
@@ -322,14 +335,9 @@ def home(request):
 
         # Попытки отправки по его рассылкам
         user_attempts = Attempt.objects.filter(mailing__in=user_mailings)
-        user_success_attempts = user_attempts.filter(
-            status=Attempt.Status.SUCCESS
-        ).count()
-        user_failed_attempts = user_attempts.filter(
-            status=Attempt.Status.UNSUCCESS
-        ).count()
+        user_success_attempts = user_attempts.filter(status=Attempt.Status.SUCCESS).count()
+        user_failed_attempts = user_attempts.filter(status=Attempt.Status.UNSUCCESS).count()
         user_total_sent_messages = user_success_attempts
-
 
     return render(
         request,
@@ -347,4 +355,3 @@ def home(request):
             "is_admin_or_manager": is_admin_or_manager,
         },
     )
-

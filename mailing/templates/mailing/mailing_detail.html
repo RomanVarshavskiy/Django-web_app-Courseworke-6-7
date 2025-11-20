@@ -26,11 +26,11 @@
         <h5 class="card-title">Получатели:</h5>
         <p class="card-text">
             {% if mailing.recipients.count %}
-                {% for r in mailing.recipients.all %}
-                    <a href="mailto:{{ r.email }}">{{ r.email }}</a>{% if not forloop.last %}, {% endif %}
-                {% endfor %}
+            {% for r in mailing.recipients.all %}
+            <a href="mailto:{{ r.email }}">{{ r.email }}</a>{% if not forloop.last %}, {% endif %}
+            {% endfor %}
             {% else %}
-                нет получателей
+            нет получателей
             {% endif %}
         </p>
     </div>
@@ -40,34 +40,34 @@
     </div>
     <div class="p-3">
         {% if user.is_superuser or perms.mailing.can_disable_mailing %}
-            {% if mailing.status == "Завершена" %}
-            <form method="post" action="{% url 'mailing:mailing_enable' mailing.pk %}" style="display:inline;">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-success opacity-75" style="min-width: 160px;">
-                    Включить рассылку
-                </button>
-            </form>
-            {% else %}
-            <form method="post" action="{% url 'mailing:mailing_disable' mailing.pk %}" style="display:inline;">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-secondary" style="min-width: 160px;">
-                    Отключить рассылку
-                </button>
-            </form>
-            {% endif %}
+        {% if mailing.status == "Завершена" %}
+        <form method="post" action="{% url 'mailing:mailing_enable' mailing.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success opacity-75" style="min-width: 160px;">
+                Включить рассылку
+            </button>
+        </form>
         {% else %}
-            {% if mailing.status == "Создана" or mailing.status == "Запущена" %}
-            <form method="post" action="{% url 'mailing:mailing_send' mailing.pk %}" style="display:inline;">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-success opacity-75">Отправить</button>
-            </form>
-            {% else %}
-                <a class="btn btn-secondary btn-secondary opacity-50 disabled">Отправить</a>
-            {% endif %}
+        <form method="post" action="{% url 'mailing:mailing_disable' mailing.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary" style="min-width: 160px;">
+                Отключить рассылку
+            </button>
+        </form>
+        {% endif %}
+        {% else %}
+        {% if mailing.status == "Создана" or mailing.status == "Запущена" %}
+        <form method="post" action="{% url 'mailing:mailing_send' mailing.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success opacity-75">Отправить</button>
+        </form>
+        {% else %}
+        <a class="btn btn-secondary btn-secondary opacity-50 disabled">Отправить</a>
+        {% endif %}
         {% endif %}
         {% if user.is_superuser or mailing.owner_id == user.id %}
-            <a href="{% url 'mailing:mailing_update' mailing.pk %}" class="btn btn-secondary opacity-75">Редактировать</a>
-            <a href="{% url 'mailing:mailing_delete' mailing.pk %}" class="btn btn-danger opacity-75">Удалить</a>
+        <a href="{% url 'mailing:mailing_update' mailing.pk %}" class="btn btn-secondary opacity-75">Редактировать</a>
+        <a href="{% url 'mailing:mailing_delete' mailing.pk %}" class="btn btn-danger opacity-75">Удалить</a>
         {% endif %}
         <a href="{% url 'mailing:mailings_list' %}" class="btn btn-primary">Вернуться к списку</a>
     </div>

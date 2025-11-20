@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand, CommandError
-from mailing.models import Mailing, Attempt
 
+from mailing.models import Attempt, Mailing
 from mailing.services import send_mailing
 
 

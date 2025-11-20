@@ -12,23 +12,23 @@
         {% endif %}
     </h2>
     <style>
-      /* Увеличиваем размеры поля "Сообщение" */
-      textarea[name="message"],
-      #id_message {
-        width: 50%;
-      }
-      /* Размещаем подписи над полями */
-      .form-label {
-        display: block;
-        margin-bottom: .25rem;
-      }
-      /* Делаем элементы формы блочными и одинаковой ширины */
-      #id_message,
-      #id_recipients,
-      select[name="recipients"] {
-        display: block;
-        width: 50%;
-      }
+        /* Увеличиваем размеры поля "Сообщение" */
+        textarea[name="message"],
+        #id_message {
+          width: 50%;
+        }
+        /* Размещаем подписи над полями */
+        .form-label {
+          display: block;
+          margin-bottom: .25rem;
+        }
+        /* Делаем элементы формы блочными и одинаковой ширины */
+        #id_message,
+        #id_recipients,
+        select[name="recipients"] {
+          display: block;
+          width: 50%;
+        }
     </style>
 
     <form method="post" autocomplete="on" class="registration-form needs-validation bg-primary-subtle p-3" novalidate>
@@ -47,24 +47,26 @@
                 <div class="mb-3">
                     <label class="form-label" for="{{ form.recipients.id_for_label }}">Получатели</label>
                     {{ form.recipients }}
-                     <div class="form-text w-50">
-                        Для выбора нескольких адресатов удерживайте Ctrl (Windows/Linux) или Cmd (macOS) и кликайте по нужным.
+                    <div class="form-text w-50">
+                        Для выбора нескольких адресатов удерживайте Ctrl (Windows/Linux) или Cmd (macOS) и кликайте по
+                        нужным.
                     </div>
                     {% if form.recipients.errors %}
                     <div class="text-danger small">{{ form.recipients.errors }}</div>
                     {% endif %}
                 </div>
 
-<!--                <div class="mb-3 registration-form__item js-regform-item">-->
-<!--                    <label class="form-label registration-form__label" for="{{ form.status.id_for_label }}">Статус</label>-->
-<!--                    {{ form.status }}-->
-<!--                    {% if form.status.errors %}-->
-<!--                    <div class="text-danger small">{{ form.status.errors }}</div>-->
-<!--                    {% endif %}-->
-<!--                </div>-->
+                <!--                <div class="mb-3 registration-form__item js-regform-item">-->
+                <!--                    <label class="form-label registration-form__label" for="{{ form.status.id_for_label }}">Статус</label>-->
+                <!--                    {{ form.status }}-->
+                <!--                    {% if form.status.errors %}-->
+                <!--                    <div class="text-danger small">{{ form.status.errors }}</div>-->
+                <!--                    {% endif %}-->
+                <!--                </div>-->
 
                 <div class="mb-3 registration-form__item js-regform-item">
-                    <label class="form-label registration-form__label" for="{{ form.first_send.id_for_label }}">Дата и время первой отправки</label>
+                    <label class="form-label registration-form__label" for="{{ form.first_send.id_for_label }}">Дата и
+                        время первой отправки</label>
                     {{ form.first_send }}
                     {% if form.first_send.errors %}
                     <div class="text-danger small">{{ form.first_send.errors }}</div>
@@ -72,7 +74,8 @@
                 </div>
 
                 <div class="mb-3 registration-form__item js-regform-item">
-                    <label class="form-label registration-form__label" for="{{ form.end_send.id_for_label }}">Дата и время окончания отправки</label>
+                    <label class="form-label registration-form__label" for="{{ form.end_send.id_for_label }}">Дата и
+                        время окончания отправки</label>
                     {{ form.end_send }}
                     {% if form.end_send.errors %}
                     <div class="text-danger small">{{ form.end_send.errors }}</div>

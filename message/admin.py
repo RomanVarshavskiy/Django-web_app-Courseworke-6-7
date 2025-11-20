@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from message.models import Message # название модели
+from message.models import Message  # название модели
 
 
 @admin.register(Message)

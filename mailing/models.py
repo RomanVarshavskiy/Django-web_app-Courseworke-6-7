@@ -1,7 +1,6 @@
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
-from django.core.mail import send_mail
 
 from users.models import CustomUser
 
@@ -35,11 +34,12 @@ class Recipient(models.Model):
 
     class Meta:
         """Отображение в админке и сортировка по email и Ф. И. О."""
+
         verbose_name = "Получатель рассылки"
         verbose_name_plural = "Получатели рассылки"
         ordering = ["email", "full_name"]
 
-    def __str__(self):
+    def __str__(self) -> str:
         """Читаемое представление получателя."""
         return f"{self.full_name}: {self.email}"
 
@@ -60,8 +60,10 @@ class Mailing(models.Model):
 
     Строковое представление: 'Рассылка [<статус>] — <дата/время или "не назначено">'.
     """
+
     class Status(models.TextChoices):
         """Статусы жизненного цикла рассылки."""
+
         CREATED = "Создана"
         RUNNING = "Запущена"
         COMPLETED = "Завершена"
@@ -78,7 +80,7 @@ class Mailing(models.Model):
         help_text="Укажи дату и время первой отправки",
         null=True,
         blank=True,
-        default=timezone.now
+        default=timezone.now,
     )
     end_send = models.DateTimeField(
         verbose_name="Дата и время окончания отправки",
@@ -101,7 +103,7 @@ class Mailing(models.Model):
         help_text="Выберите получателей рассылки",
         related_name="mailings",
         blank=True,
-    )
+    )   # type: ignore
 
     owner = models.ForeignKey(
         CustomUser,
@@ -114,6 +116,7 @@ class Mailing(models.Model):
 
     class Meta:
         """Отображение в админке и дефолтная сортировка по дате первой отправки (по убыванию)."""
+
         verbose_name = "Рассылка"
         verbose_name_plural = "Рассылки"
         ordering = ["-first_send"]
@@ -123,7 +126,7 @@ class Mailing(models.Model):
             ("can_send_mailing", "Может отправлять рассылку"),
         ]
 
-    def __str__(self):
+    def __str__(self) -> str:
         """Читаемое представление рассылки со статусом и датой первой отправки."""
         local_time = timezone.localtime(self.first_send)
         return f"Рассылка [{self.get_status_display()}] — {local_time:%d-%m-%Y %H:%M}"
@@ -131,8 +134,7 @@ class Mailing(models.Model):
     def clean(self):
         if self.first_send and self.end_send:
             if self.end_send <= self.first_send:
-                raise ValidationError('Дата окончания отправки должна быть позже даты первой отправки.')
-
+                raise ValidationError("Дата окончания отправки должна быть позже даты первой отправки.")
 
 
 class Attempt(models.Model):
@@ -148,13 +150,16 @@ class Attempt(models.Model):
 
     Строковое представление: 'Попытка [<статус>] — <время>'.
     """
+
     class Status(models.TextChoices):
         """Статусы результата попытки."""
+
         SUCCESS = "УСПЕШНО"
         UNSUCCESS = "ПРОВАЛЬНО"
 
     class Source(models.TextChoices):
         """Способ запуска рассылки."""
+
         WEB = "Интерфейс"
         CONSOLE = "Терминал"
 
@@ -176,9 +181,7 @@ class Attempt(models.Model):
         default=Source.WEB,
     )
     server_response = models.TextField(
-        verbose_name="Ответ почтового сервера",
-        blank=True,
-        help_text="Сырой ответ SMTP/API после попытки отправки"
+        verbose_name="Ответ почтового сервера", blank=True, help_text="Сырой ответ SMTP/API после попытки отправки"
     )
     mailing = models.ForeignKey(
         "Mailing",
@@ -201,6 +204,7 @@ class Attempt(models.Model):
 
     class Meta:
         """Отображение в админке и сортировка по времени попытки (по убыванию)."""
+
         verbose_name = "Попытка рассылки"
         verbose_name_plural = "Попытки рассылки"
         ordering = ["-attempted_at", "status"]
@@ -209,7 +213,7 @@ class Attempt(models.Model):
             models.Index(fields=["status", "attempted_at"]),
         ]
 
-    def __str__(self):
+    def __str__(self) -> str:
         """Читаемое представление попытки со статусом и временем."""
         local_time = timezone.localtime(self.attempted_at)
         return f"Попытка [{self.get_status_display()}] — {local_time:%d-%m-%Y %H:%M}"

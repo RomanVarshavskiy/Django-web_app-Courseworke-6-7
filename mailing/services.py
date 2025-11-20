@@ -1,9 +1,13 @@
+import logging
+
 from django.core.cache import cache
 from django.core.mail import send_mail
 from django.utils import timezone
 
-from mailing.models import Recipient, Mailing, Attempt
 from config.settings import CACHE_ENABLED, DEFAULT_FROM_EMAIL
+from mailing.models import Attempt, Mailing, Recipient
+
+logger = logging.getLogger(__name__)
 
 
 def get_recipients_from_cache():
@@ -29,6 +33,7 @@ def send_mailing(mailing: Mailing, source: str) -> tuple[bool, str]:
     Returns:
         tuple: (success: bool, error_text: str)
     """
+    logger.info(f"Запуск рассылки ID: {mailing.id} ({mailing.message.theme}). Источник: {source}")
 
     recipients = list(mailing.recipients.all())
     success = True
@@ -45,7 +50,7 @@ def send_mailing(mailing: Mailing, source: str) -> tuple[bool, str]:
                 message=mailing.message.body,
                 from_email=DEFAULT_FROM_EMAIL,
                 recipient_list=[r.email],
-                fail_silently=False
+                fail_silently=False,
             )
             Attempt.objects.create(
                 status=Attempt.Status.SUCCESS,
@@ -54,8 +59,9 @@ def send_mailing(mailing: Mailing, source: str) -> tuple[bool, str]:
                 mailing=mailing,
                 recipient=r,
                 message=mailing.message,
-                source=Attempt.Source.CONSOLE,
+                source=source,
             )
+            logger.info(f"Письмо отправлено получателю {r.email} (Рассылка {mailing.id})")
         except Exception as e:
             success = False
             Attempt.objects.create(
@@ -65,8 +71,14 @@ def send_mailing(mailing: Mailing, source: str) -> tuple[bool, str]:
                 mailing=mailing,
                 recipient=r,
                 message=mailing.message,
-                source=Attempt.Source.CONSOLE,
+                source=source,
             )
             error_text = error_text or str(e)
+            logger.error(f"Ошибка отправки получателю {r.email} (Рассылка {mailing.id}): {e}")
+
+    if success:
+        logger.info(f"Рассылка ID: {mailing.id} завершена успешно.")
+    else:
+        logger.warning(f"Рассылка ID: {mailing.id} завершена с ошибками.")
 
     return success, error_text

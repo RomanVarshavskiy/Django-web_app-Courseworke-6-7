@@ -46,7 +46,8 @@
                     </li>
                     {% endif %}
                     {% if user.is_superuser or not perms.users.view_customuser %}
-                    <li><a class="dropdown-item" href="{% url 'mailing:mailings_list' %}">Отправка сообщений по требованию</a></li>
+                    <li><a class="dropdown-item" href="{% url 'mailing:mailings_list' %}">Отправка сообщений по
+                        требованию</a></li>
                     <li><a class="dropdown-item" href="{% url 'mailing:attempts_list' %}">Попытки рассылок</a></li>
                     {% endif %}
                 </ul>

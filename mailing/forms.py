@@ -1,9 +1,9 @@
 from django import forms
-from mailing.models import Mailing, Recipient, Attempt
+
+from mailing.models import Attempt, Mailing, Recipient
 
 
 class RecipientForm(forms.ModelForm):
-
     class Meta:
         model = Recipient
         fields = ["email", "full_name", "comment"]
@@ -20,10 +20,12 @@ class MailingForm(forms.ModelForm):
         help_text="Выберите одного или нескольких получателей",
         queryset=Recipient.objects.all(),
         required=False,
-        widget=forms.SelectMultiple(attrs={
-            "size": 10,
-            "class": "form-select",
-        }),
+        widget=forms.SelectMultiple(
+            attrs={
+                "size": 10,
+                "class": "form-select",
+            }
+        ),
     )
 
     class Meta:
@@ -36,17 +38,18 @@ class MailingForm(forms.ModelForm):
 
 
 class AttemptForm(forms.ModelForm):
-
     class Meta:
         model = Attempt
         fields = ["status", "server_response", "mailing", "recipient", "message"]
         widgets = {
             "status": forms.Select(attrs={"class": "form-select"}),
-            "server_response": forms.Textarea(attrs={"class": "form-control", "rows": 4, "placeholder": "Ответ почтового сервера"}),
+            "server_response": forms.Textarea(
+                attrs={"class": "form-control", "rows": 4, "placeholder": "Ответ почтового сервера"}
+            ),
             "mailing": forms.Select(attrs={"class": "form-select"}),
             "recipient": forms.Select(attrs={"class": "form-select"}),
             "message": forms.Select(attrs={"class": "form-select"}),
-         }
+        }
 
     def clean(self):
         data = super().clean()
@@ -58,4 +61,3 @@ class AttemptForm(forms.ModelForm):
         if mailing and message and hasattr(mailing, "message") and mailing.message_id != getattr(message, "id", None):
             self.add_error("message", "Выбранное сообщение не связано с этой рассылкой.")
         return data
-

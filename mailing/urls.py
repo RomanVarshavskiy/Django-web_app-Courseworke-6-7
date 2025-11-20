@@ -2,10 +2,10 @@ from django.urls import path
 from django.views.decorators.cache import cache_page
 
 from mailing.apps import MailingConfig
-from mailing.views import RecipientListView, RecipientDetailView, RecipientUpdateView, \
-    RecipientDeleteView, RecipientCreateView, MailingListView, MailingDetailView, MailingUpdateView, \
-    MailingDeleteView, MailingCreateView, home, MailingDisableView, MailingSendView, \
-    MailingEnableView, AttemptListView, AttemptDetailView
+from mailing.views import (AttemptDetailView, AttemptListView, MailingCreateView, MailingDeleteView, MailingDetailView,
+                           MailingDisableView, MailingEnableView, MailingListView, MailingSendView, MailingUpdateView,
+                           RecipientCreateView, RecipientDeleteView, RecipientDetailView, RecipientListView,
+                           RecipientUpdateView, home)
 
 app_name = MailingConfig.name
 

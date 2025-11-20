@@ -18,24 +18,24 @@
                 <div class="ajax-loader"></div>
                 <div class="mb-3 registration-form__item js-regform-item">
                     <label class="form-label registration-form__label" for="inputName">Тема письма</label>
-                        <input id="inputTheme"
-                               class="form-control w-50"
-                               name="theme"
-                               type="text"
-                               value="{{ form.theme.value|default_if_none:'' }}"
-                               placeholder="Тема письма"
-                               autocomplete="on">
+                    <input id="inputTheme"
+                           class="form-control w-50"
+                           name="theme"
+                           type="text"
+                           value="{{ form.theme.value|default_if_none:'' }}"
+                           placeholder="Тема письма"
+                           autocomplete="on">
                     <div id="error-name" class="regform-message"></div>
                 </div>
 
                 <div class="mb-3 registration-form__item js-regform-item">
                     <label class="form-label registration-form__label" for="inputName">Тело письма</label>
-                        <textarea id="inputbody"
-                               class="form-control w-50"
-                               name="body"
-                               rows="4"
-                               placeholder="Сообщение..."
-                               autocomplete="on">{{ form.body.value|default_if_none:'' }}</textarea>
+                    <textarea id="inputbody"
+                              class="form-control w-50"
+                              name="body"
+                              rows="4"
+                              placeholder="Сообщение..."
+                              autocomplete="on">{{ form.body.value|default_if_none:'' }}</textarea>
                     <div id="error-comment" class="regform-message"></div>
                 </div>
             </div>
