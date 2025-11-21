@@ -151,12 +151,14 @@ LOGGING = {
             "class": "logging.FileHandler",
             "filename": BASE_DIR / "general.log",
             "formatter": "verbose",
+            "encoding": "utf-8",
         },
         "error_file": {
             "level": "ERROR",
             "class": "logging.FileHandler",
             "filename": BASE_DIR / "errors.log",
             "formatter": "verbose",
+            "encoding": "utf-8",
         },
     },
     "loggers": {

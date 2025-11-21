@@ -51,7 +51,17 @@ class AttemptForm(forms.ModelForm):
             "message": forms.Select(attrs={"class": "form-select"}),
         }
 
-    def clean(self):
+    def clean(self) -> dict:
+        """
+        Выполняет валидацию данных формы перед их обработкой.
+
+        Проверяет:
+        1. Что выбранный получатель действительно входит в список получателей выбранной рассылки.
+        2. Что выбранное сообщение связано с указанной рассылкой.
+
+        При обнаружении несоответствий добавляет ошибки к соответствующим полям.
+
+        """
         data = super().clean()
         mailing = data.get("mailing")
         recipient = data.get("recipient")

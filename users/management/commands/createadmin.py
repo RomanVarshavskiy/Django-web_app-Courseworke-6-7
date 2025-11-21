@@ -4,6 +4,8 @@ from users.models import CustomUser
 
 
 class Command(BaseCommand):
+    help = "Создаёт администратора-суперпользователя с предопределёнными данными."
+
     def handle(self, *args, **options):
         user = CustomUser.objects.create(
             email="admin@example.com",

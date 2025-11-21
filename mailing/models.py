@@ -131,7 +131,16 @@ class Mailing(models.Model):
         local_time = timezone.localtime(self.first_send)
         return f"Рассылка [{self.get_status_display()}] — {local_time:%d-%m-%Y %H:%M}"
 
-    def clean(self):
+    def clean(self)-> None:
+        """
+        Выполняет валидацию полей модели перед сохранением.
+
+        Проверяет, что дата окончания отправки позже даты первой отправки.
+        Если условие нарушено — выбрасывает исключение ValidationError.
+
+        Raises:
+            ValidationError: Если `end_send` меньше или равна `first_send`.
+        """
         if self.first_send and self.end_send:
             if self.end_send <= self.first_send:
                 raise ValidationError("Дата окончания отправки должна быть позже даты первой отправки.")

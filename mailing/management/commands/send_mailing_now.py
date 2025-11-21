@@ -5,12 +5,20 @@ from mailing.services import send_mailing
 
 
 class Command(BaseCommand):
+    """
+        Ручной запуск рассылки по ее ID.
+
+        Команда принимает один обязательный аргумент:
+          mailing_id (int) - идентификатор рассылки, которую нужно отправить.
+    """
     help = "Ручной запуск рассылки по ее ID"
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser) -> None:
+        """Добавляет аргумент mailing_id (целое число)."""
         parser.add_argument("mailing_id", type=int)
 
-    def handle(self, *args, **options):
+    def handle(self, *args, **options) -> None:
+        """Обработчик команды: выполняет отправку указанной рассылки."""
         mailing_id = options["mailing_id"]
 
         try:

@@ -25,8 +25,7 @@
                     <a href="{% url 'mailing:recipient_detail' recipient.id %}">{{ recipient.full_name }}</a>
                 </td>
                 <td class="text-start">
-                    <a href="mailto:{{ recipient.email }}" class="text-decoration-none text-black">{{ recipient.email
-                        }}</a>
+                    <a href="mailto:{{ recipient.email }}" class="text-decoration-none text-black">{{ recipient.email }}</a>
                 </td>
                 <td class="text-end">
                     {% if user.is_superuser or recipient.owner_id == user.id %}

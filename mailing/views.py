@@ -1,8 +1,10 @@
 import logging
+from typing import Any
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
-from django.http import HttpResponseForbidden
+from django.db.models import QuerySet
+from django.http import HttpResponseForbidden, HttpResponse, HttpRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
@@ -43,7 +45,13 @@ class RecipientListView(LoginRequiredMixin, OwnerRequiredMixin, OwnerQuerysetMix
     template_name = "recipient/recipients_list.html"
     context_object_name = "recipients"
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[Recipient]:
+        """
+        Возвращает queryset получателей, доступных текущему пользователю.
+
+        - Суперпользователь и пользователи из группы «Manager» видят всех получателей.
+        - Остальные пользователи могут просматривать только объекты, принадлежащие им (owner=user).
+        """
         qs = get_recipients_from_cache()
         user = self.request.user
         # суперюзер и менеджер видят всех
@@ -81,7 +89,7 @@ class RecipientUpdateView(LoginRequiredMixin, PermissionRequiredMixin, OwnerRequ
     success_url = reverse_lazy("mailing:recipients_list")
     permission_required = "mailing.change_recipient"
 
-    def get_success_url(self):
+    def get_success_url(self) -> str:
         """Возвращает URL детальной страницы после успешного сохранения объекта."""
         return reverse_lazy("mailing:recipient_detail", args=[self.kwargs.get("pk")])
 
@@ -158,7 +166,7 @@ class MailingUpdateView(LoginRequiredMixin, PermissionRequiredMixin, OwnerRequir
     success_url = reverse_lazy("mailing:mailings_list")
     permission_required = "mailing.change_mailing"
 
-    def get_success_url(self):
+    def get_success_url(self) -> str:
         """Возвращает URL детальной страницы после успешного сохранения объекта."""
         return reverse_lazy("mailing:mailing_detail", args=[self.kwargs.get("pk")])
 
@@ -185,7 +193,8 @@ class MailingDisableView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView
     permission_required = "mailing.can_disable_mailing"
     success_url = reverse_lazy("mailing:mailings_list")
 
-    def post(self, request, *args, **kwargs):
+    def post(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
+        """Обрабатывает запрос на отключение рассылки."""
         mailing = self.get_object()
 
         mailing.status = Mailing.Status.COMPLETED
@@ -203,7 +212,8 @@ class MailingEnableView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView)
     permission_required = "mailing.can_enable_mailing"
     success_url = reverse_lazy("mailing:mailings_list")
 
-    def post(self, request, *args, **kwargs):
+    def post(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
+        """Обрабатывает запрос на включение рассылки."""
         mailing = self.get_object()
 
         mailing.status = Mailing.Status.CREATED
@@ -217,7 +227,8 @@ class MailingSendView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
 
     permission_required = "mailing.can_send_mailing"
 
-    def post(self, request, pk):
+    def post(self, request: HttpRequest, pk) -> HttpResponse:
+        """Обрабатывает запрос на ручной запуск рассылки."""
         mailing = get_object_or_404(Mailing, pk=pk)
         if not (request.user.is_superuser or mailing.owner_id == request.user.id):
             logger.warning(f"Пользователь {request.user} попытался запустить чужую рассылку {pk}")
@@ -251,7 +262,19 @@ class AttemptListView(LoginRequiredMixin, ListView):
     template_name = "attempt/attempts_list.html"
     context_object_name = "attempts"
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[Any]:
+        """
+        Возвращает выборку объектов Attempt с учётом прав доступа пользователя.
+
+        Логика доступа:
+        - Суперпользователь видит все попытки.
+        - Пользователь из группы «Manager» не видит никаких записей.
+        - Обычный пользователь видит только попытки, связанные
+          с рассылками, владельцем которых он является.
+
+        Также предварительно подгружаются связанные объекты:
+        `mailing`, `recipient`, `message`.
+        """
         qs = Attempt.objects.select_related("mailing", "recipient", "message")
         user = self.request.user
 
@@ -277,7 +300,16 @@ class AttemptDetailView(LoginRequiredMixin, DetailView):
     template_name = "attempt/attempt_detail.html"
     context_object_name = "attempt"
 
-    def get_queryset(self):
+    def get_queryset(self)-> QuerySet[Any]:
+        """Возвращает выборку объектов с учётом прав пользователя.
+        Логика доступа:
+        - Суперпользователь видит все записи.
+        - Пользователь из группы «Manager» не видит ничего.
+        - Обычный пользователь видит только попытки, относящиеся
+          к рассылкам, владельцем которых он является.
+        Также предварительно подгружаются связанные объекты:
+        `mailing`, `recipient`, `message`.
+        """
         qs = super().get_queryset().select_related("mailing", "recipient", "message")
         user = self.request.user
 
@@ -291,7 +323,7 @@ class AttemptDetailView(LoginRequiredMixin, DetailView):
         return qs.filter(mailing__owner=user)
 
 
-def home(request):
+def home(request) -> HttpResponse:
     """Главная страница приложения.
 
     Действия:

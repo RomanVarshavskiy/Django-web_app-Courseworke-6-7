@@ -1,4 +1,5 @@
 import logging
+from typing import Iterable
 
 from django.core.cache import cache
 from django.core.mail import send_mail
@@ -10,7 +11,7 @@ from mailing.models import Attempt, Mailing, Recipient
 logger = logging.getLogger(__name__)
 
 
-def get_recipients_from_cache():
+def get_recipients_from_cache() -> Iterable[Recipient]:
     """Получает данные по получателям из кэша, если кэш пустой, получает данные из БД"""
     if not CACHE_ENABLED:
         return Recipient.objects.all()

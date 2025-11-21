@@ -4,7 +4,7 @@ import secrets
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.contrib.auth.models import Group
 from django.core.mail import send_mail
-from django.http import HttpResponseForbidden
+from django.http import HttpResponseForbidden, HttpResponse, HttpRequest
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView, ListView, UpdateView
@@ -89,7 +89,7 @@ class BlockUserView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     permission_required = "users.can_block_users"
     success_url = reverse_lazy("users:users_list")
 
-    def post(self, request, *args, **kwargs):
+    def post(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
         user_to_block = self.get_object()
 
         # запрет блокировки себя и суперпользователей
@@ -112,7 +112,7 @@ class UnblockUserView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     permission_required = "users.can_unblock_users"
     success_url = reverse_lazy("users:users_list")
 
-    def post(self, request, *args, **kwargs):
+    def post(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
         user_to_unblock = self.get_object()
 
         user_to_unblock.is_active = True
