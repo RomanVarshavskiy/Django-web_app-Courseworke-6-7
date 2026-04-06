@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Список получателей рассылки{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+    <h1 class="mb-4">Список получателей рассылки</h1>
+    {% if user.is_superuser or perms.mailing.add_recipient %}
+    <a href="{% url 'mailing:recipient_create' %}" class="btn btn-primary mb-3">Добавить получателя</a>
+    {% endif %}
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+            <tr>
+                <th scope="col">Ф. И. О.</th>
+                <th scope="col" class="text-start">Email</th>
+                <th scope="col" class="text-end">Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for recipient in recipients %}
+            <tr>
+                <td>
+                    <a href="{% url 'mailing:recipient_detail' recipient.id %}">{{ recipient.full_name }}</a>
+                </td>
+                <td class="text-start">
+                    <a href="mailto:{{ recipient.email }}" class="text-decoration-none text-black">{{ recipient.email }}</a>
+                </td>
+                <td class="text-end">
+                    {% if user.is_superuser or recipient.owner_id == user.id %}
+                    <a href="{% url 'mailing:recipient_update' recipient.id %}" class="btn btn-sm btn-secondary">Редактировать</a>
+                    <a href="{% url 'mailing:recipient_delete' recipient.id %}"
+                       class="btn btn-sm btn-danger">Удалить</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

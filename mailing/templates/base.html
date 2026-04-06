@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}SendMsg{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/bootstrap.min.css">
+    <style>
+        html, body {
+            height: 100%;
+        }
+
+        /* Фиксированный хедер */
+        header.site-header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1030;
+        }
+
+        /* Фиксированный сайдбар слева */
+        .sidebar-fixed {
+            position: fixed;
+            top: 56px;          /* высота header */
+            left: 0;
+            width: 280px;
+            height: calc(100vh - 56px);
+            z-index: 1020;
+            background: var(--bs-body-bg, #fff);
+            border-right: 1px solid rgba(0,0,0,.1);
+        }
+
+        /* Отступы для основного контента */
+        body.with-header-offset {
+            padding-top: 56px;  /* высота header */
+        }
+
+        .content-wrap {
+            margin-left: 280px; /* ширина сайдбара */
+            padding: 1rem;
+            /* "растягиваем" основной контент, чтобы футер оказался внизу,
+               когда контента мало */
+            min-height: calc(100vh - 56px - 112px); /* 56 — header, 112 — footer */
+        }
+
+        footer.site-footer {
+            background-color: #e9ecef; /* темный фон */
+            border-top: 1px solid rgba(0,0,0,.1);
+
+            /* чтобы не залезать под сайдбар */
+            margin-left: 280px;
+            padding: 1rem 1.5rem;
+        }
+
+    </style>
+</head>
+<body class="with-header-offset">
+<header class="site-header">
+    {% include 'includes/header.html' %}
+</header>
+
+<aside class="sidebar-fixed">
+    {% include 'includes/sidebar.html' %}
+</aside>
+
+<main class="content-wrap col-md-9 ms-sm-auto col-lg-10 px-md-4" style="margin-left: 280px; width: calc(100% - 280px);">
+    <div class="container mt-3">
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+    </div>
+
+    {% block content %}
+    {% endblock %}
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        {% include 'includes/footer.html' %}
+    </div>
+</footer>
+
+<script src="/static/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

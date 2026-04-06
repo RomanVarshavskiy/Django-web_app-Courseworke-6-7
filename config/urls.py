@@ -5,7 +5,9 @@ from django.urls import include, path
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("", include("sendmsg.urls", namespace="sendmsg")),
+    path("mailing/", include("mailing.urls", namespace="mailing")),
+    path("message/", include("message.urls", namespace="message")),
+    path("users/", include("users.urls", namespace="users")),
 ]
 
 if settings.DEBUG:
